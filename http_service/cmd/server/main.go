@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"net"
 	"net/http"
 	"os/signal"
 	"syscall"
@@ -41,8 +42,10 @@ func main() {
 		log.Fatal(err)
 	}
 
-	if err := database.SeedDefaultAdminAccount(context.Background(), db); err != nil {
-		log.Fatal(err)
+	if !cfg.DisableDefaultAdminSeed {
+		if err := database.SeedDefaultAdminAccount(context.Background(), db); err != nil {
+			log.Fatal(err)
+		}
 	}
 
 	if err := database.SeedSystemNotificationAccount(context.Background(), db); err != nil {
@@ -171,7 +174,7 @@ func main() {
 	})
 
 	server := &http.Server{
-		Addr:              ":" + cfg.AppPort,
+		Addr:              net.JoinHostPort(cfg.AppListenHost, cfg.AppPort),
 		Handler:           engine,
 		ReadHeaderTimeout: 10 * time.Second,
 	}

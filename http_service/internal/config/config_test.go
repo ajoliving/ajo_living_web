@@ -60,3 +60,31 @@ func TestValidateRequiresRealScannerInProduction(t *testing.T) {
 		})
 	}
 }
+
+// TestLocalTestLoginRequiresIsolation guards the opt-in test login mode.
+func TestLocalTestLoginRequiresIsolation(t *testing.T) {
+	t.Setenv("APP_ENV", "test")
+	t.Setenv("LOCAL_TEST_LOGIN", "true")
+	t.Setenv("DISABLE_DEFAULT_ADMIN_SEED", "true")
+	t.Setenv("JWT_SECRET", "test-site-jwt-secret-for-this-test")
+	t.Setenv("ENCRYPTION_KEY", "test-site-encryption-key-for-this-test")
+
+	isolated := Load()
+	if err := isolated.Validate(); err != nil {
+		t.Fatalf("test login must start with isolated configuration: %v", err)
+	}
+
+	for _, change := range []func(*Config){
+		func(cfg *Config) { cfg.AppEnv = "production" },
+		func(cfg *Config) { cfg.AppEnv = "development" },
+		func(cfg *Config) { cfg.DisableDefaultAdminSeed = false },
+		func(cfg *Config) { cfg.JWTSecret = "dev-secret-key" },
+		func(cfg *Config) { cfg.EncryptionKey = "" },
+	} {
+		cfg := *isolated
+		change(&cfg)
+		if err := cfg.Validate(); err == nil {
+			t.Fatal("test login started without its isolation settings")
+		}
+	}
+}

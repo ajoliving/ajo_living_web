@@ -21,6 +21,9 @@ import (
 // 1. Config defines the runtime configuration set.
 type Config struct {
 	AppEnv                      string
+	AppListenHost               string
+	LocalTestLogin              bool
+	DisableDefaultAdminSeed     bool
 	AppPort                     string
 	AppPublicBaseURL            string
 	AppAPIPublicBaseURL         string
@@ -148,6 +151,9 @@ func Load() *Config {
 
 	cfg := &Config{
 		AppEnv:                      getEnv("APP_ENV", "development"),
+		AppListenHost:               getEnv("APP_LISTEN_HOST", ""),
+		LocalTestLogin:              getBoolEnv("LOCAL_TEST_LOGIN", false),
+		DisableDefaultAdminSeed:     getBoolEnv("DISABLE_DEFAULT_ADMIN_SEED", false),
 		AppPort:                     getEnv("APP_PORT", "8081"),
 		AppPublicBaseURL:            getEnv("APP_PUBLIC_BASE_URL", "http://localhost:5173"),
 		AppAPIPublicBaseURL:         getEnv("APP_API_PUBLIC_BASE_URL", "http://localhost:8081"),
@@ -318,6 +324,13 @@ func Load() *Config {
 
 // 3. Validate always enforces production media scanning and applies strict production checks when enabled.
 func (c *Config) Validate() error {
+	if c.LocalTestLogin {
+		appEnv := strings.ToLower(strings.TrimSpace(c.AppEnv))
+		if (appEnv != "test" && appEnv != "testing") || !c.DisableDefaultAdminSeed ||
+			isUnsafeSecret(c.JWTSecret, "dev-secret-key") || isUnsafeSecret(c.EncryptionKey, "dev-encryption-key") {
+			return fmt.Errorf("LOCAL_TEST_LOGIN requires a test environment, independent secrets, and a disabled default admin seed")
+		}
+	}
 	if c == nil {
 		return nil
 	}

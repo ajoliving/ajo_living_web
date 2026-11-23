@@ -1,7 +1,7 @@
 /*
  * Unified password login business logic.
  * 1. Classify email, phone, and username identifiers.
- * 2. Verify credentials against the iSmart integration login endpoint only.
+ * 2. Verify credentials against iSmart or the configured isolated test database.
  * 3. Keep credential failures generic while preserving internal service errors.
  */
 package service
@@ -19,14 +19,16 @@ type IdentifierLoginParams struct {
 	Password   string
 }
 
-// 2. LoginWithIdentifier classifies one identifier and verifies it via iSmart.
-// Local AJO credentials are intentionally not consulted: iSmart is the source
-// of truth and a successful login upserts the local member afterwards.
+// 2. LoginWithIdentifier verifies iSmart credentials or an isolated test account.
 func (s *AuthService) LoginWithIdentifier(ctx context.Context, params IdentifierLoginParams) (*VerifyOTPResult, error) {
 	identifier := strings.TrimSpace(params.Identifier)
 	password := strings.TrimSpace(params.Password)
 	if identifier == "" || password == "" {
 		return nil, errcode.New(errcode.CodeValidationError, "identifier and password are required")
+	}
+
+	if s.runtime.Config.LocalTestLogin {
+		return s.LoginWithEmail(ctx, EmailPasswordParams{Email: identifier, Password: password})
 	}
 
 	ismartParams := IsmartLoginParams{Account: identifier, Password: password}
