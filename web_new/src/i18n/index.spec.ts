@@ -18,6 +18,7 @@ import navEn from '@/i18n/locales/en/nav';
 import offersEn from '@/i18n/locales/en/offers';
 import propertyEn from '@/i18n/locales/en/property';
 import servicedResidenceEn from '@/i18n/locales/en/servicedResidence';
+import shopEn from '@/i18n/locales/en/shop';
 import trendEn from '@/i18n/locales/en/trend';
 import accountZhHk from '@/i18n/locales/zh_HK/account';
 import authZhHk from '@/i18n/locales/zh_HK/auth';
@@ -32,6 +33,7 @@ import navZhHk from '@/i18n/locales/zh_HK/nav';
 import offersZhHk from '@/i18n/locales/zh_HK/offers';
 import propertyZhHk from '@/i18n/locales/zh_HK/property';
 import servicedResidenceZhHk from '@/i18n/locales/zh_HK/servicedResidence';
+import shopZhHk from '@/i18n/locales/zh_HK/shop';
 import trendZhHk from '@/i18n/locales/zh_HK/trend';
 
 import i18n, { applyLocale } from './index';
@@ -52,6 +54,7 @@ const localeModules = {
   offers: { en: offersEn, 'zh-HK': offersZhHk },
   property: { en: propertyEn, 'zh-HK': propertyZhHk },
   servicedResidence: { en: servicedResidenceEn, 'zh-HK': servicedResidenceZhHk },
+  shop: { en: shopEn, 'zh-HK': shopZhHk },
   trend: { en: trendEn, 'zh-HK': trendZhHk },
 } as const;
 

@@ -65,7 +65,8 @@ describe('staff route boundary', () => {
     expect(guardedRoutes.length).toBeGreaterThan(0);
     guardedRoutes.forEach((route) => {
       const isManagementRoute = route.path.startsWith('/account/marketplace/management')
-        || route.path.startsWith('/account/marketplace/settings');
+        || route.path.startsWith('/account/marketplace/settings')
+        || route.path === '/shop/manage';
       expect(isManagementRoute, `${route.path} must not require Staff`).toBe(true);
     });
   });

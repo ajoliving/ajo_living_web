@@ -111,6 +111,7 @@ func New(deps *Dependencies) *gin.Engine {
 	registerStaffRoutes(api, staffHandler, staffWalletHandler, staffListingHandler, homeContentHandler, secondhandHandler, chatHandler, requireStaff)
 	registerAgencyCompanyStaffRoutes(api, agencyCompanyHandler, requireStaff)
 	registerStaffNoticeRoutes(api, notificationHandler, requireStaff)
+	registerShopRoutes(api, deps.Runtime, limiter, requireActive, requireStaff)
 
 	return engine
 }

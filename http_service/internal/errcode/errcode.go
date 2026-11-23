@@ -41,6 +41,7 @@ const (
 	CodeWalletActionUnavailable = "WALLET_ACTION_UNAVAILABLE"
 	// 13. CodeInternalError is returned for unexpected server failures.
 	CodeInternalError = "INTERNAL_ERROR"
+	CodeShopConflict  = "SHOP_CONFLICT"
 )
 
 // 14. FieldError defines field level validation detail.
@@ -141,7 +142,7 @@ func httpStatus(code string) int {
 		return http.StatusBadRequest
 	case CodeNotFound:
 		return http.StatusNotFound
-	case CodeExpired, CodeHidden, CodeIdempotencyConflict, CodePointsInsufficient, CodeWalletActionUnavailable:
+	case CodeExpired, CodeHidden, CodeIdempotencyConflict, CodeShopConflict, CodePointsInsufficient, CodeWalletActionUnavailable:
 		return http.StatusConflict
 	case CodeRateLimited:
 		return http.StatusTooManyRequests

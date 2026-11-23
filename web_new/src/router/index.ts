@@ -15,6 +15,7 @@ import { homeRoutes } from '@/router/routes/home';
 import { marketplaceRoutes } from '@/router/routes/marketplace';
 import { notificationRoutes } from '@/router/routes/notifications';
 import { paymentRoutes } from '@/router/routes/payments';
+import { shopRoutes } from '@/router/routes/shop';
 import { systemRoutes } from '@/router/routes/system';
 import { trendRoutes } from '@/router/routes/trend';
 import { pinia } from '@/pinia';
@@ -52,6 +53,7 @@ const router = createRouter({
     ...buildingAuthorizationRoutes,
     ...firstRoutes,
     ...channelRoutes,
+    ...shopRoutes,
     ...trendRoutes,
     ...notificationRoutes,
     ...paymentRoutes,

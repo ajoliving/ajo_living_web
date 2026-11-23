@@ -19,6 +19,7 @@ import navEn from '@/i18n/locales/en/nav';
 import offersEn from '@/i18n/locales/en/offers';
 import propertyEn from '@/i18n/locales/en/property';
 import servicedResidenceEn from '@/i18n/locales/en/servicedResidence';
+import shopEn from '@/i18n/locales/en/shop';
 import trendEn from '@/i18n/locales/en/trend';
 import accountZhHk from '@/i18n/locales/zh_HK/account';
 import authZhHk from '@/i18n/locales/zh_HK/auth';
@@ -33,6 +34,7 @@ import navZhHk from '@/i18n/locales/zh_HK/nav';
 import offersZhHk from '@/i18n/locales/zh_HK/offers';
 import propertyZhHk from '@/i18n/locales/zh_HK/property';
 import servicedResidenceZhHk from '@/i18n/locales/zh_HK/servicedResidence';
+import shopZhHk from '@/i18n/locales/zh_HK/shop';
 import trendZhHk from '@/i18n/locales/zh_HK/trend';
 
 const messages = {
@@ -48,6 +50,7 @@ const messages = {
     marketplace: marketplaceZhHk,
     nav: navZhHk,
     offers: offersZhHk,
+    shop: shopZhHk,
     property: propertyZhHk,
     servicedResidence: servicedResidenceZhHk,
     trend: trendZhHk,
@@ -64,6 +67,7 @@ const messages = {
     marketplace: marketplaceEn,
     nav: navEn,
     offers: offersEn,
+    shop: shopEn,
     property: propertyEn,
     servicedResidence: servicedResidenceEn,
     trend: trendEn,

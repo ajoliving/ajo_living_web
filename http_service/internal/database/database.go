@@ -91,6 +91,10 @@ func Migrate(db *gorm.DB) error {
 		&model.SupermarketPriceAlert{},
 		&model.SupermarketPriceAlertEvent{},
 		&model.SupermarketImageReport{},
+		&model.ShopMerchant{},
+		&model.ShopProduct{},
+		&model.ShopOrder{},
+		&model.ShopOrderItem{},
 	); err != nil {
 		return err
 	}

@@ -72,6 +72,7 @@ const allPrimaryNavigationItems = computed<NavigationItem[]>(() => [
   { key: 'service', to: '/serviced-residences', label: t('nav.servicedResidences'), match: ['/serviced-residence', '/serviced-residences'] },
   { key: 'market', to: '/furniture', label: t('nav.furniture'), match: ['/furniture'] },
   { key: 'offers', to: '/supermarket-offers', label: t('nav.combinedOffers'), match: ['/offers', '/supermarket-offers'] },
+  { key: 'shop', to: '/shop', label: t('shop.title'), match: ['/shop'] },
   { key: 'payment', to: '/payments', label: t('nav.ajoPay'), match: ['/payments'], requiresAuth: true },
   { key: 'affairs', to: '/building', label: t('nav.building'), match: ['/building'], requiresAuth: true },
   { key: 'profile', to: '/profile', label: t('nav.memberCenter'), match: ['/profile', '/account'], requiresAuth: true },
