@@ -342,9 +342,12 @@ async function submitOrder() {
           {{ t(submitting ? 'shop.saving' : 'shop.placeOrder') }}
         </button>
       </template>
-      <RouterLink v-else-if="!signedIn && paymentOptionsState === 'ready'" class="shop-primary" :to="{ path: '/login', query: { redirect: route.fullPath } }">
-        {{ t('shop.signInToCheckout') }}
-      </RouterLink>
+      <template v-else-if="!signedIn && paymentOptionsState === 'ready'">
+        <p class="shop-muted" role="status">{{ t('shop.guestPaymentUnavailable') }}</p>
+        <RouterLink class="shop-primary" :to="{ path: '/login', query: { redirect: route.fullPath } }">
+          {{ t('shop.signInToCheckout') }}
+        </RouterLink>
+      </template>
     </form>
   </div>
 </template>

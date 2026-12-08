@@ -33,9 +33,10 @@
 
 展示圖片存放在本測試站的 `shared/smartclub-demo`，由 `/smartclub-demo/` 提供。匯入快照保存於本測試站 `private/smartclub-demo-20261205.json`。其他 SmartClub 資產待正式遷移確認後處理。
 
-## 好易聯測試聯調
+## AJO 收款渠道測試聯調
 
-- 商城線上付款預設關閉。聯調時在測試站私有設定使用 `SHOP_EASYLINK_ENV=sandbox`，按付款渠道設定 `SHOP_EASYLINK_<CHANNEL>_MCH_NO`、`APP_ID` 及 `APP_SECRET`，設定完成後為該站啟用 `SHOP_EASYLINK_ENABLED`。
+- 在伺服器私有設定的 `SHOP_EASYLINK_CHANNELS` 列出已批准供 SmartClub 使用的渠道。正式環境沿用 `EASYLINK_*` 的好易聯商戶及應用。微信掃碼及支付寶掃碼各自需要專用應用設定。
+- 若測試站的錢包使用既有正式商戶，商城聯調可使用獨立的 `AJO_EASYLINK_ENV=sandbox`、`AJO_EASYLINK_MCH_NO`、`AJO_EASYLINK_<CHANNEL>_APP_ID` 及 `APP_SECRET`，按渠道需要另填 `CHANNEL_EXTRA`。訪客在至少一個核准渠道啟用後才可線上下單。
 - 付款回調使用 `APP_API_PUBLIC_BASE_URL` 的 `/api/v1/shop/payments/easylink/notify`，付款後返回 `APP_PUBLIC_BASE_URL` 的商城訂單頁。若使用獨立 HTTPS origin，分別以 `SHOP_EASYLINK_NOTIFY_BASE_URL` 及 `SHOP_EASYLINK_RETURN_BASE_URL` 設定。
 - 聯調以已確認的測試渠道驗證重複回調、逾時及查詢補償。測試網關可能連到真實付款渠道，模擬驗收及渠道聯調分別記錄。
 

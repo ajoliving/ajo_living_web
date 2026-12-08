@@ -81,6 +81,7 @@ export default {
   checkout: 'Checkout',
   payment: 'Payment',
   paymentMethod: 'Payment method',
+  guestPaymentUnavailable: 'Online payment is currently unavailable. Sign in to check out.',
   paymentStatus: 'Payment status',
   paymentChannels: {
     WX_H5: 'WeChat Pay (web)',

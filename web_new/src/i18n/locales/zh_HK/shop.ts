@@ -81,6 +81,7 @@ export default {
   checkout: '結帳',
   payment: '付款',
   paymentMethod: '付款方式',
+  guestPaymentUnavailable: '暫未開放網上付款。你可登入後結帳。',
   paymentStatus: '付款狀態',
   paymentChannels: {
     WX_H5: '微信支付（網頁）',

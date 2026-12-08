@@ -134,6 +134,7 @@ type Config struct {
 	PaymentExpireSeconds        int
 	PaymentChannelConfigs       map[string]PaymentChannelConfig
 	ShopEasyLink                ShopEasyLinkConfig
+	shopEasyLinkChannelError    error
 	ShopSFPointsFile            string
 	ShopSFPickupPoints          []ShopSFPickupPoint
 	shopSFPickupPointsError     error
@@ -323,7 +324,7 @@ func Load() *Config {
 	cfg.MediaScanTimeout = getDurationEnv("MEDIA_SCAN_TIMEOUT", 2*time.Minute)
 	cfg.MediaClamAVBinary = getEnv("MEDIA_CLAMAV_BINARY", "clamscan")
 	cfg.MediaClamAVArgs = getEnv("MEDIA_CLAMAV_ARGS", "--no-summary {source_path}")
-	cfg.ShopEasyLink = loadShopEasyLink(cfg.AppPublicBaseURL, cfg.AppAPIPublicBaseURL)
+	cfg.ShopEasyLink, cfg.shopEasyLinkChannelError = loadShopEasyLink(cfg)
 	cfg.ShopSFPointsFile = strings.TrimSpace(os.Getenv("SHOP_SF_POINTS_FILE"))
 	cfg.ShopSFPickupPoints, cfg.shopSFPickupPointsError = LoadShopSFPickupPoints(cfg.ShopSFPointsFile)
 	if errors.Is(cfg.shopSFPickupPointsError, os.ErrNotExist) {
@@ -347,6 +348,9 @@ func (c *Config) Validate() error {
 	}
 	if c == nil {
 		return nil
+	}
+	if c.shopEasyLinkChannelError != nil {
+		return c.shopEasyLinkChannelError
 	}
 	if err := c.ShopEasyLink.validate(c.AppEnv); err != nil {
 		return err

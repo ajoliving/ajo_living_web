@@ -1,6 +1,6 @@
 /*
  * 商城好易聯設定。
- * 1. 獨立讀取每個支付渠道的商戶及應用憑據。
+ * 1. 依商城的啟用名單讀取 AJO 好易聯商戶和應用。
  * 2. 驗證支付環境及商城公開網址。
  */
 package config
@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"time"
 )
@@ -32,37 +33,57 @@ type ShopEasyLinkConfig struct {
 	Channels      map[string]ShopEasyLinkChannelConfig
 }
 
-// 1. loadShopEasyLink reads only SHOP_EASYLINK settings and same-surface app origins.
-func loadShopEasyLink(webOrigin, apiOrigin string) ShopEasyLinkConfig {
-	returnOrigin := strings.TrimRight(strings.TrimSpace(getEnv("SHOP_EASYLINK_RETURN_BASE_URL", webOrigin)), "/")
-	notifyOrigin := strings.TrimRight(strings.TrimSpace(getEnv("SHOP_EASYLINK_NOTIFY_BASE_URL", apiOrigin)), "/")
-
+// loadShopEasyLink selects the AJO collection channels enabled for SmartClub.
+func loadShopEasyLink(app *Config) (ShopEasyLinkConfig, error) {
+	enabledChannels := strings.TrimSpace(os.Getenv("SHOP_EASYLINK_CHANNELS"))
+	returnOrigin := strings.TrimRight(strings.TrimSpace(getEnv("SHOP_EASYLINK_RETURN_BASE_URL", app.AppPublicBaseURL)), "/")
+	notifyOrigin := strings.TrimRight(strings.TrimSpace(getEnv("SHOP_EASYLINK_NOTIFY_BASE_URL", app.AppAPIPublicBaseURL)), "/")
 	cfg := ShopEasyLinkConfig{
-		Enabled:       getBoolEnv("SHOP_EASYLINK_ENABLED", false),
-		Environment:   strings.ToLower(strings.TrimSpace(getEnv("SHOP_EASYLINK_ENV", "sandbox"))),
+		Enabled:       enabledChannels != "",
 		NotifyURL:     notifyOrigin + "/api/v1/shop/payments/easylink/notify",
 		ReturnBaseURL: returnOrigin,
 		Timeout:       time.Duration(getIntEnv("SHOP_EASYLINK_TIMEOUT_MS", 15000)) * time.Millisecond,
 		Expiry:        time.Duration(getIntEnv("SHOP_EASYLINK_EXPIRED_SECONDS", 900)) * time.Second,
-		Channels:      make(map[string]ShopEasyLinkChannelConfig),
 	}
-	cfg.GatewayURL = defaultPaymentGatewayBaseURL(cfg.Environment)
+	if !cfg.Enabled {
+		return cfg, nil
+	}
 
-	for _, name := range shopEasyLinkChannels {
-		prefix := "SHOP_EASYLINK_" + name
-		channel := ShopEasyLinkChannelConfig{
-			MerchantNo: strings.TrimSpace(os.Getenv(prefix + "_MCH_NO")),
-			PaymentChannelConfig: PaymentChannelConfig{
+	cfg.Channels = make(map[string]ShopEasyLinkChannelConfig)
+	separateEnvironment := strings.TrimSpace(os.Getenv("AJO_EASYLINK_ENV"))
+	cfg.Environment = strings.ToLower(firstConfigValue(separateEnvironment, getEnv("EASYLINK_ENV", "sandbox")))
+	cfg.GatewayURL = defaultPaymentGatewayBaseURL(cfg.Environment)
+	merchant := strings.TrimSpace(app.PaymentMerchantNo)
+	if separateEnvironment != "" {
+		merchant = strings.TrimSpace(os.Getenv("AJO_EASYLINK_MCH_NO"))
+	} else if strings.TrimRight(strings.TrimSpace(app.PaymentGatewayBaseURL), "/") != cfg.GatewayURL {
+		return cfg, fmt.Errorf("AJO EasyLink gateway URL does not match EASYLINK_ENV")
+	}
+	for _, name := range strings.Split(enabledChannels, ",") {
+		name = strings.ToUpper(strings.TrimSpace(name))
+		if !slices.Contains(shopEasyLinkChannels[:], name) {
+			return cfg, fmt.Errorf("SHOP_EASYLINK_CHANNELS contains an unsupported channel")
+		}
+		if _, exists := cfg.Channels[name]; exists {
+			return cfg, fmt.Errorf("SHOP_EASYLINK_CHANNELS repeats %s", name)
+		}
+		channel := app.PaymentChannelConfigs[name]
+		if separateEnvironment != "" {
+			prefix := "AJO_EASYLINK_" + name
+			channel = PaymentChannelConfig{
 				AppID:        strings.TrimSpace(os.Getenv(prefix + "_APP_ID")),
 				AppSecret:    strings.TrimSpace(os.Getenv(prefix + "_APP_SECRET")),
 				ChannelExtra: strings.TrimSpace(os.Getenv(prefix + "_CHANNEL_EXTRA")),
-			},
+			}
+		} else if name == "WX_QR" || name == "ALI_QR" {
+			// The AJO merchant uses dedicated QR applications. The wallet's H5 fallback
+			// must not supply credentials for these SmartClub channels.
+			channel.AppID = strings.TrimSpace(os.Getenv("EASYLINK_" + name + "_APP_ID"))
+			channel.AppSecret = strings.TrimSpace(os.Getenv("EASYLINK_" + name + "_APP_SECRET"))
 		}
-		if channel.MerchantNo != "" || channel.AppID != "" || channel.AppSecret != "" || channel.ChannelExtra != "" {
-			cfg.Channels[name] = channel
-		}
+		cfg.Channels[name] = ShopEasyLinkChannelConfig{MerchantNo: merchant, PaymentChannelConfig: channel}
 	}
-	return cfg
+	return cfg, nil
 }
 
 // 2. AvailableChannels lists the configured checkout channels in display order.
@@ -85,7 +106,7 @@ func (c ShopEasyLinkConfig) validate(appEnv string) error {
 		return nil
 	}
 	if c.Environment != "sandbox" && c.Environment != "production" {
-		return fmt.Errorf("SHOP_EASYLINK_ENV must be sandbox or production")
+		return fmt.Errorf("EASYLINK_ENV or AJO_EASYLINK_ENV must be sandbox or production")
 	}
 	gatewayProduction := c.GatewayURL == defaultPaymentGatewayBaseURL("production")
 	if gatewayProduction && !strings.EqualFold(appEnv, "production") && !strings.EqualFold(appEnv, "prod") {
