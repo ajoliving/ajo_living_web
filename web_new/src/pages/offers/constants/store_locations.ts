@@ -5,6 +5,7 @@
  * 3. 提供最近門店與 Google Maps 路線工具。
  * 4. 提供門店地址公開來源連結。
  */
+import { haversineDistanceKm } from '@/utils/geolocation';
 import aeonStoreAddressText from '../assets/aeon_store_addresses.txt?raw';
 import lungFungStoreAddressText from '../assets/lungfung_store_addresses.txt?raw';
 import manningsStoreAddressText from '../assets/mannings_store_addresses.txt?raw';
@@ -230,26 +231,4 @@ export function formatSupermarketDistanceKm(distanceKm: number): string {
     return `${Math.round(distanceKm * 1000)} m`;
   }
   return `${distanceKm.toFixed(1)} km`;
-}
-
-// 7. 計算兩個座標之間的距離
-function haversineDistanceKm(
-  fromLatitude: number,
-  fromLongitude: number,
-  toLatitude: number,
-  toLongitude: number,
-): number {
-  const earthRadiusKm = 6371;
-  const latitudeDelta = degreesToRadians(toLatitude - fromLatitude);
-  const longitudeDelta = degreesToRadians(toLongitude - fromLongitude);
-  const fromLatitudeRadians = degreesToRadians(fromLatitude);
-  const toLatitudeRadians = degreesToRadians(toLatitude);
-  const value = Math.sin(latitudeDelta / 2) ** 2 +
-    Math.cos(fromLatitudeRadians) * Math.cos(toLatitudeRadians) * Math.sin(longitudeDelta / 2) ** 2;
-  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
-}
-
-// 8. 角度轉弧度
-function degreesToRadians(value: number): number {
-  return (value * Math.PI) / 180;
 }

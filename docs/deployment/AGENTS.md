@@ -77,4 +77,4 @@ oss-cdn-letsencrypt-renewal-prompt.md: OSS CDN Let's Encrypt 憑證續期與 HTT
 2026-08-18: 測試 release `20260818111641-test-79673` 發布住戶 iSmart 副戶授權更新；保留測試資料庫，測試前後端、同源 HTTPS、Supervisor、PostgreSQL、Redis、FRP 與 `noindex` 驗證正常，生產健康接口維持 `200`。
 2026-10-03: 測試 release `20261003162704-test-19964` 發布目前工作區的 iSmart 副戶註冊與授權、臨時密碼郵件、身份證顯示修正及 Good Price 超市情報 UI；保留測試資料庫，`https://test.ajoliving.skylinedances.com/`、`/api/v1/health`、Nginx、`ajoliving_test_server` 與 `frpc` 驗證正常。
 
-[PROTOCOL]: When changing deployment prompts or server-operation instructions, update this map, `../PROMPT_INDEX.md`, and verify whether root `../AGENTS.md` deployment references need updating.
+[PROTOCOL]: When changing deployment prompts or server-operation instructions, update this map, `../PROMPT_INDEX.md`, and review the deployment references in the parent `../AGENTS.md`.

@@ -110,13 +110,6 @@ type IsmartDirectRegistrationParams struct {
 	Password       string
 }
 
-// 8.1 IsmartPasswordChangeParams defines an authenticated iSmart password change.
-type IsmartPasswordChangeParams struct {
-	OldPassword        string
-	NewPassword        string
-	NewPasswordConfirm string
-}
-
 // 8.2 IsmartNotificationSettings defines the building-notice email preference.
 type IsmartNotificationSettings struct {
 	BuildingNoticeEmail bool `json:"blg_notice_email"`
@@ -124,7 +117,7 @@ type IsmartNotificationSettings struct {
 }
 
 // 8.3 ChangeIsmartPassword changes the linked iSmart login password.
-func (s *IsmartExternalService) ChangeIsmartPassword(ctx context.Context, userID int64, params IsmartPasswordChangeParams) (map[string]any, error) {
+func (s *IsmartExternalService) ChangeIsmartPassword(ctx context.Context, userID int64, params PasswordChangeParams) (map[string]any, error) {
 	account, err := s.loadIsmartAccount(ctx, userID)
 	if err != nil {
 		return nil, err

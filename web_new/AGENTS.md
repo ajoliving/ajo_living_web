@@ -2,7 +2,6 @@
 
 ## 說明
 - 本文件用於補充 `web_new` 子專案規範。
-- 未特別說明之事項，沿用上層 [`AGENTS.md`](/Users/yangliu/Documents/Code/ajoliving_web/AGENTS.md)。
 - 本文件及 `web_new` 目錄下所有 `.md` 檔案中均不得使用 emoji。
 - `web_new` 是目前正在開發與維護的前端子專案；後續前端功能修改、頁面調整、接口接入與 UI 修正預設都在本目錄完成。`web` 僅為舊版前端歸檔目錄，不承接新功能，除非使用者明確要求修改舊版歸檔。
 
@@ -63,52 +62,6 @@ src/
           types/
           styles.ts
 ```
-
-## Page 單例 Skill
-
-- 以 `pages` 作為主路由模組邊界，主模組以業務路由劃分，例如 `account`、`home`、`building`、`first`、`marketplace`。
-- `src/pages` 只承載頁面樹，不承載模組級 `routes.ts`、`api/`、`types/`；這些內容分別放在 `src/router`、`src/httpapis`、`src/model`。
-- 主路由可直接以單檔 page 形式存在，例如 `home/HomePage.vue`、`building/BuildingPage.vue`、`first/FirstPage.vue`。
-- 若主路由本身承載子路由外框，可在主模組根目錄放 `Page.vue`，例如 `marketplace/Page.vue`、`account/my/Page.vue`。
-- `pages/` 下的每個子目錄代表一個實際路由 page，不論是主路由或子路由，都必須有自己的單獨目錄。
-- 每個 page 目錄必須有且僅有一個主入口檔，命名優先使用 `Page.vue`；只有像 `HomePage.vue`、`BuildingPage.vue`、`FirstPage.vue` 這類明確單頁主路由可保留語義化命名。
-- page 私有元件放在 `widgets/`，page 私有彈窗放在 `modals/`，page 私有狀態與資料協調放在 `composables/`。
-- page 專用常量放在 `constants/`，page 專用樣式變數或樣式設定放在 `styles.ts` 或 `styles.scss`。
-- 若 page 很簡單，可只保留 `<Route>Page.vue`；若 page 較重，再按需增加 `widgets/`、`modals/`、`composables/`、`constants/`、`styles.*`。
-- 主模組根目錄可保留主路由入口與該主路由私有 `widgets/`、`composables/`；不得再混入其他子路由的私有元件或私有 composable。
-- 只有跨 page 復用的元件，才可提升到模組級共享目錄或全域 `components/`；僅在單一路由使用的元件不可上提。
-- page 的資料流、查詢條件、彈窗開關、提交流程與事件協調，必須集中在 page 入口或 page composable 中，不可分散到多個平級 page 檔案。
-
-### Account 範例
-
-```text
-pages/
-  account/
-    login/
-      Page.vue
-      composables/
-      widgets/
-      modals/
-    my/
-      Page.vue
-      widgets/
-      composables/
-      overview/
-        Page.vue
-      profile/
-        Page.vue
-      preferences/
-        Page.vue
-        widgets/
-        modals/
-        composables/
-        styles.ts
-```
-
-- `account/login/` 是登入主路由專屬 page 目錄，登入頁相關邏輯、局部元件、彈窗都收在這個目錄內。
-- `account/my/` 是會員中心主路由外框，負責側欄、內容區與子路由承載。
-- `account/my/preferences/` 是設定頁專屬 page 目錄，可像參考專案 `pages/auth/preferences/` 一樣拆成 `widgets/`、`modals/`、`styles.ts`。
-- 若未來 `account/profile/`、`account/notifications/`、`marketplace/publish/` 等頁面變重，沿用相同單例 page 結構，不得回退到模組根目錄平鋪。
 
 ## 命名規範
 
@@ -419,4 +372,4 @@ const fetchList = async () => { ... };
 2026-10-08: 價格詳情改為原型式獨立卡片：商品與最低價在上，實付價與門市路線左右並列，同品牌與同分類改為三欄網格。
 2026-10-08: 價格情報網黑夜模式改用深灰護眼底色，品牌標籤維持可讀；同品牌與同分類商品卡改為圖片置頂、文字緊接其下。
 
-[PROTOCOL]: When frontend page ownership or prompt-facing behavior changes, check `src/pages/AGENTS.md`, parent `../AGENTS.md`, and `../docs/PROMPT_INDEX.md`.
+[PROTOCOL]: When frontend page ownership or prompt-facing behavior changes, check `src/pages/AGENTS.md` and `../docs/PROMPT_INDEX.md`.

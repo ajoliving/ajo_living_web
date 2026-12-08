@@ -30,6 +30,7 @@ interface NavigationItem {
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
+const isShopRoute = computed(() => route.meta?.brandTitleKey === 'shop.title');
 const preferenceStore = usePreferenceStore();
 const sessionStore = useSessionStore();
 const themeMenuOpen = ref(false);
@@ -208,10 +209,11 @@ watch(
 
     <!-- logo -->
     <RouterLink
-      to="/"
+      :to="isShopRoute ? '/shop' : '/'"
       class="nav-logo"
     >
-      AJO<span class="nav-logo__suffix"> LIVING</span>
+      <template v-if="isShopRoute">{{ t('shop.title') }}</template>
+      <template v-else>AJO<span class="nav-logo__suffix"> LIVING</span></template>
     </RouterLink>
 
     <!-- 主導航連結 -->
@@ -382,10 +384,10 @@ watch(
           <div class="mobile-menu-header">
             <RouterLink
               id="mobile-menu-title"
-              to="/"
+              :to="isShopRoute ? '/shop' : '/'"
               class="mobile-menu-logo"
             >
-              AJO LIVING
+              {{ isShopRoute ? t('shop.title') : 'AJO LIVING' }}
             </RouterLink>
             <button
               type="button"

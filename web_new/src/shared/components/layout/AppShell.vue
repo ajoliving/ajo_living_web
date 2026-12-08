@@ -26,6 +26,7 @@ interface FooterColumn {
 
 const route = useRoute();
 const { t } = useI18n();
+const isShopRoute = computed(() => route.meta?.brandTitleKey === 'shop.title');
 
 // 1. 判斷目前路由是否隱藏頁腳
 const isFooterHiddenRoute = computed(() => route.name === 'Login' || route.name === 'Notifications');
@@ -100,10 +101,10 @@ const footerSocials = computed(() => [
         <div class="app-footer__grid">
           <section class="app-footer__intro">
             <p class="app-footer__brand">
-              AJO LIVING
+              {{ isShopRoute ? t('shop.title') : 'AJO LIVING' }}
             </p>
             <p class="app-footer__tagline">
-              {{ t('common.footer.taglineLong') }}
+              {{ t(isShopRoute ? 'shop.firstPartyIntro' : 'common.footer.taglineLong') }}
             </p>
             <div class="app-footer__socials">
               <button

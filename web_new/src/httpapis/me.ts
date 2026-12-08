@@ -54,12 +54,12 @@ export const bindCurrentUserIsmart = (payload: IsmartLoginPayload) =>
 export const updateMemberIsmartProfile = (payload: UpdateMemberIsmartProfilePayload) =>
   httpClient.patch<ApiResponse<CurrentMemberProfile>>('/me/ismart/profile', payload);
 
-// 5. 修改目前會員的 iSmart 登入密碼
-export const changeMemberIsmartPassword = (payload: {
+// 5. 修改目前會員所在環境的登入密碼
+export const changeMemberPassword = (payload: {
   old_password: string;
   new_password: string;
   new_password_confirm: string;
-}) => httpClient.post<ApiResponse<Record<string, unknown>>>('/me/ismart/change-password', payload);
+}) => httpClient.post<ApiResponse<Record<string, unknown>>>('/me/change-password', payload);
 
 // 6. 取得目前會員的 iSmart 通知電郵設定
 export const fetchMemberIsmartNotificationSettings = () =>

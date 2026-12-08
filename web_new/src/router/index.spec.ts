@@ -71,3 +71,13 @@ describe('staff route boundary', () => {
     });
   });
 });
+
+describe('SmartClub product links', () => {
+  it('keeps the legacy product number in both old public URL forms', () => {
+    for (const path of ['/product/547/IMC-12B', '/index.php/product/133/FDZ-26L']) {
+      const route = router.resolve(path);
+      expect(route.params.legacyID).toMatch(/^[0-9]+$/);
+      expect(route.matched[route.matched.length - 1]?.aliasOf?.path).toBe('/shop/legacy-products/:legacyID/:slug?');
+    }
+  });
+});

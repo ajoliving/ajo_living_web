@@ -782,7 +782,7 @@ curl -I https://ajoliving.server.skylinedances.com/api/v1/health
 - 證書有效期：2026-08-05 至 2026-11-03，續期後由 acme.sh reload nginx
 - 公網訪問不設 IP 白名單、Cookie gate 或 Basic Auth，普通測試網址可直接訪問。
 - 網關持續回應 `X-Robots-Tag: noindex, nofollow`；該 header 只阻止搜尋引擎收錄，不構成存取控制。
-- 測試站如需重新改為私有訪問，必須同步更新本節、網關 nginx、根級與部署級 `AGENTS.md` 及 `docs/PROMPT_INDEX.md`。
+- 測試站如需重新改為私有訪問，必須同步更新本節、網關 nginx、部署級 `AGENTS.md` 及 `docs/PROMPT_INDEX.md`。
 
 資料隔離與外部服務配置：
 

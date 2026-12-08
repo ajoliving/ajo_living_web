@@ -1,7 +1,5 @@
 # http_service/internal
 
-> Level/parent: ../AGENTS.md
-
 ## 成員清單
 config/: 環境配置讀取與配置物件管理。
 database/: 資料庫連線、初始化、遷移輔助與 seed。
@@ -94,4 +92,4 @@ utils/: 無業務狀態的通用工具。
 2026-08-27: 固定聊天媒體狀態與獨立 realtime outbox 附件事件同一交易提交，避免 Redis 故障令在線附件狀態停留在舊值。
 2026-09-11: 移除草稿扣費更正維護命令與其專用更正函式；既有更正退款仍由草稿抵扣查詢扣除。
 
-[PROTOCOL]: When adding, moving, renaming, or changing backend internal ownership, update this map, check parent `../AGENTS.md`, and update `../../docs/PROMPT_INDEX.md` when API documentation prompts or model-facing contracts changed.
+[PROTOCOL]: When adding, moving, renaming, or changing backend internal ownership, update this map and update `../../docs/PROMPT_INDEX.md` when API documentation prompts or model-facing contracts changed.

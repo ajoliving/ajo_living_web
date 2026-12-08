@@ -8,6 +8,7 @@ package config
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -132,6 +133,10 @@ type Config struct {
 	PaymentRequestTimeout       time.Duration
 	PaymentExpireSeconds        int
 	PaymentChannelConfigs       map[string]PaymentChannelConfig
+	ShopEasyLink                ShopEasyLinkConfig
+	ShopSFPointsFile            string
+	ShopSFPickupPoints          []ShopSFPickupPoint
+	shopSFPickupPointsError     error
 }
 
 // 2. PaymentChannelConfig stores EasyLink app credentials for one channel.
@@ -318,12 +323,21 @@ func Load() *Config {
 	cfg.MediaScanTimeout = getDurationEnv("MEDIA_SCAN_TIMEOUT", 2*time.Minute)
 	cfg.MediaClamAVBinary = getEnv("MEDIA_CLAMAV_BINARY", "clamscan")
 	cfg.MediaClamAVArgs = getEnv("MEDIA_CLAMAV_ARGS", "--no-summary {source_path}")
+	cfg.ShopEasyLink = loadShopEasyLink(cfg.AppPublicBaseURL, cfg.AppAPIPublicBaseURL)
+	cfg.ShopSFPointsFile = strings.TrimSpace(os.Getenv("SHOP_SF_POINTS_FILE"))
+	cfg.ShopSFPickupPoints, cfg.shopSFPickupPointsError = LoadShopSFPickupPoints(cfg.ShopSFPointsFile)
+	if errors.Is(cfg.shopSFPickupPointsError, os.ErrNotExist) {
+		cfg.shopSFPickupPointsError = nil
+	}
 
 	return cfg
 }
 
 // 3. Validate always enforces production media scanning and applies strict production checks when enabled.
 func (c *Config) Validate() error {
+	if c.shopSFPickupPointsError != nil {
+		return c.shopSFPickupPointsError
+	}
 	if c.LocalTestLogin {
 		appEnv := strings.ToLower(strings.TrimSpace(c.AppEnv))
 		if (appEnv != "test" && appEnv != "testing") || !c.DisableDefaultAdminSeed ||
@@ -333,6 +347,9 @@ func (c *Config) Validate() error {
 	}
 	if c == nil {
 		return nil
+	}
+	if err := c.ShopEasyLink.validate(c.AppEnv); err != nil {
+		return err
 	}
 	if isProductionLikeEnv(c.AppEnv) {
 		switch strings.ToLower(strings.TrimSpace(c.MediaProcessingProvider)) {

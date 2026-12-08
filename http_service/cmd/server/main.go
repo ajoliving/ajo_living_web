@@ -101,6 +101,10 @@ func main() {
 		CacheStore:      cacheStore,
 		OTPStore:        service.NewOTPStore(),
 		Now:             time.Now,
+		ShopSFPickup:    service.NewShopSFPickupCatalogue(cfg.ShopSFPickupPoints),
+	}
+	if cfg.ShopSFPointsFile != "" {
+		go runtime.ShopSFPickup.Run(appCtx, logg, cfg.ShopSFPointsFile)
 	}
 	if realtimeBroker != nil {
 		go service.NewRealtimeOutboxWorker(runtime, realtimeBroker).Run(appCtx)
@@ -128,6 +132,9 @@ func main() {
 	chatService := service.NewChatService(runtime, secondhandService, propertyService)
 	go service.NewMediaProcessingWorker(runtime).Run(appCtx)
 	go startChatMediaCleanupTicker(appCtx, chatService)
+	if cfg.ShopEasyLink.Enabled {
+		go service.NewShopServiceWithRuntime(runtime).RunShopPaymentExpiry(appCtx)
+	}
 	lifecycleService := service.NewLifecycleService(runtime)
 
 	if cfg.SeedHomeContent {

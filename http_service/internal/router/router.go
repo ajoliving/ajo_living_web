@@ -91,6 +91,11 @@ func New(deps *Dependencies) *gin.Engine {
 	registerPublicPOSPaymentRoutes(api, posBuildingHandler, walletHandler)
 	registerPublicIsmartIntegrationRoutes(api, ismartHandler)
 	registerAuthRoutes(api, authHandler, requireAuth, limiter)
+	changePassword := ismartHandler.ChangePassword
+	if deps.Config.LocalTestLogin {
+		changePassword = authHandler.ChangeLocalTestPassword
+	}
+	registerPasswordChangeRoute(api, changePassword, requireActive, limiter)
 	registerMemberRoutes(api, userHandler, secondhandHandler, propertyHandler, requireAuth, requireActive)
 	registerAgencyCompanyMemberRoutes(api, agencyCompanyHandler, requireAuth)
 	registerPOSPaymentRoutes(api, posBuildingHandler, posPaymentHandler, requireActive)

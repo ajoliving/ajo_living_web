@@ -15,7 +15,8 @@ const session = useSessionStore();
       <RouterLink class="shop-brand" to="/shop">{{ t('shop.title') }}</RouterLink>
       <div class="shop-nav-links">
         <RouterLink to="/shop/cart">{{ t('shop.cart') }} ({{ cart.count }})</RouterLink>
-        <RouterLink to="/shop/orders">{{ t('shop.orders') }}</RouterLink>
+        <RouterLink v-if="session.isAuthenticated" to="/shop/orders">{{ t('shop.orders') }}</RouterLink>
+        <RouterLink to="/shop/guest-orders">{{ t('shop.guestOrders') }}</RouterLink>
         <RouterLink v-if="session.currentUser.is_staff" to="/shop/manage">{{ t('shop.manage') }}</RouterLink>
       </div>
     </nav>

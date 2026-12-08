@@ -113,14 +113,17 @@ router.beforeEach(async (to) => {
 });
 
 // 3. 統一同步文件標題，供切頁與語系切換共用
-export const updateDocumentTitle = (titleKey?: string): void => {
+export const updateDocumentTitle = (titleKey?: string, brandTitleKey?: string): void => {
   const resolvedTitleKey = titleKey || 'common.brand.name';
-  document.title = `${i18n.global.t(resolvedTitleKey)} | AJO Living`;
+  const title = i18n.global.t(resolvedTitleKey);
+  const brand = brandTitleKey ? i18n.global.t(brandTitleKey) : 'AJO Living';
+  document.title = brandTitleKey === resolvedTitleKey ? title : `${title} | ${brand}`;
 };
 
 // 4. 切頁時同步更新文件標題
 router.afterEach((to) => {
-  updateDocumentTitle(typeof to.meta.titleKey === 'string' ? to.meta.titleKey : undefined);
+  updateDocumentTitle(typeof to.meta.titleKey === 'string' ? to.meta.titleKey : undefined,
+    typeof to.meta.brandTitleKey === 'string' ? to.meta.brandTitleKey : undefined);
 });
 
 export default router;

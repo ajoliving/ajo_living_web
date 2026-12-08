@@ -30,6 +30,7 @@ type WalletTranslator = (key: string) => string;
 
 const walletTransactionModules: Record<string, string> = {
   wallet: 'wallet',
+  smartclub: 'smartclub',
   secondhand: 'secondhand',
   property_sale: 'propertySale',
   serviced_apartment: 'servicedApartment',
@@ -50,6 +51,10 @@ const walletTransactionActions: Record<string, string> = {
   pos_payment_reward: 'posPaymentReward',
   operator_grant: 'operatorGrant',
   draft_charge_correction: 'draftChargeCorrection',
+  shop_points_spend: 'shopPointsSpend',
+  shop_points_reward: 'shopPointsReward',
+  shop_points_return: 'shopPointsReturn',
+  shop_reward_reverse: 'shopRewardReverse',
 };
 
 // 1. 格式化積分數字

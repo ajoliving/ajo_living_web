@@ -92,9 +92,15 @@ func Migrate(db *gorm.DB) error {
 		&model.SupermarketPriceAlertEvent{},
 		&model.SupermarketImageReport{},
 		&model.ShopMerchant{},
+		&model.ShopFulfilmentSettings{},
+		&model.ShopLoyaltySettings{},
+		&model.ShopCategory{},
 		&model.ShopProduct{},
+		&model.ShopProductVariant{},
 		&model.ShopOrder{},
 		&model.ShopOrderItem{},
+		&model.ShopPayment{},
+		&model.ShopRefund{},
 	); err != nil {
 		return err
 	}

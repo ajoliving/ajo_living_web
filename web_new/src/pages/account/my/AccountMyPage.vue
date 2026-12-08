@@ -33,7 +33,7 @@ import {
 import type {
   IsmartFlatBindingRow,
 } from '@/httpapis/building';
-import { changeMemberIsmartPassword, updateMemberIsmartProfile, updateMe } from '@/httpapis/me';
+import { changeMemberPassword, updateMemberIsmartProfile, updateMe } from '@/httpapis/me';
 import { avatarKeyFromSeed, presetAvatarOptions, resolveAvatarSrc } from '@/constants/presetAvatars';
 import type { PosBuilding, PosBuildingUnit } from '@/model/community';
 import { useFeedbackStore } from '@/stores/feedback';
@@ -245,11 +245,11 @@ interface IsmartEditFormState {
 
 const ismartEditOpen = ref(false);
 const ismartEditSaving = ref(false);
-const ismartPasswordOpen = ref(false);
-const ismartPasswordSaving = ref(false);
+const passwordOpen = ref(false);
+const passwordSaving = ref(false);
 const avatarPickerOpen = ref(false);
 const isSavingAvatar = ref(false);
-const ismartPasswordForm = reactive({
+const passwordForm = reactive({
   old_password: '',
   new_password: '',
   new_password_confirm: '',
@@ -312,47 +312,70 @@ const closeIsmartEdit = (): void => {
   }
 };
 
+const clearPasswordForm = (): void => {
+  passwordForm.old_password = '';
+  passwordForm.new_password = '';
+  passwordForm.new_password_confirm = '';
+};
+
 // 7.6 開啟密碼更新彈窗
-const openIsmartPassword = (): void => {
-  ismartPasswordForm.old_password = '';
-  ismartPasswordForm.new_password = '';
-  ismartPasswordForm.new_password_confirm = '';
-  ismartPasswordOpen.value = true;
+const openPassword = (): void => {
+  clearPasswordForm();
+  passwordOpen.value = true;
 };
 
 // 7.7 關閉密碼更新彈窗
-const closeIsmartPassword = (): void => {
-  if (!ismartPasswordSaving.value) {
-    ismartPasswordOpen.value = false;
+const closePassword = (): void => {
+  if (!passwordSaving.value) {
+    passwordOpen.value = false;
+    clearPasswordForm();
   }
 };
 
+const passwordChangeErrorMessage = (error: unknown): string => {
+  const fallback = t('account.center.account.passwordSaveError');
+  if (!axios.isAxiosError<{ code?: string; message?: string; errors?: { field: string; reason: string }[] }>(error)) return fallback;
+  const response = error.response;
+  const data = response?.data;
+  if (response?.status === 401) {
+    return t(data?.message === 'ismart login is required'
+      ? 'account.center.account.passwordIsmartLinkRequired'
+      : 'account.center.account.passwordSignInRequired');
+  }
+  if (response?.status === 429) return t('account.center.account.passwordRateLimited');
+  if (response?.status !== 400 || data?.code !== 'VALIDATION_ERROR') return fallback;
+  const field = Array.isArray(data.errors) ? data.errors[0] : undefined;
+  if (field?.field === 'old_password' && field.reason === 'incorrect') return t('account.center.account.currentPasswordIncorrect');
+  if (field?.field === 'old_password' && field.reason === 'required') return t('account.center.account.currentPasswordRequired');
+  if (field?.field === 'new_password' && field.reason === 'invalid_format') return t('account.center.account.passwordInvalidFormat');
+  if (field?.field === 'new_password_confirm' && field.reason === 'mismatch') return t('account.center.account.passwordMismatch');
+  return typeof data.message === 'string' && data.message ? data.message : fallback;
+};
+
 // 7.8 提交密碼更新
-const handleSaveIsmartPassword = async (): Promise<void> => {
-  if (ismartPasswordSaving.value) {
+const handleSavePassword = async (): Promise<void> => {
+  if (passwordSaving.value) {
     return;
   }
-  if (ismartPasswordForm.new_password.length < 8) {
+  if (passwordForm.new_password.length < 8) {
     feedbackStore.pushToast(t('account.center.account.passwordTooShort'), 'error');
     return;
   }
-  if (ismartPasswordForm.new_password !== ismartPasswordForm.new_password_confirm) {
+  if (passwordForm.new_password !== passwordForm.new_password_confirm) {
     feedbackStore.pushToast(t('account.center.account.passwordMismatch'), 'error');
     return;
   }
 
-  ismartPasswordSaving.value = true;
+  passwordSaving.value = true;
   try {
-    await changeMemberIsmartPassword({ ...ismartPasswordForm });
-    ismartPasswordOpen.value = false;
+    await changeMemberPassword({ ...passwordForm });
+    passwordOpen.value = false;
+    clearPasswordForm();
     feedbackStore.pushToast(t('account.center.account.passwordSaved'), 'success');
   } catch (error) {
-    feedbackStore.pushToast(
-      readAccountApiErrorMessage(error, t('account.center.account.passwordSaveError')),
-      'error',
-    );
+    feedbackStore.pushToast(passwordChangeErrorMessage(error), 'error');
   } finally {
-    ismartPasswordSaving.value = false;
+    passwordSaving.value = false;
   }
 };
 
@@ -1733,17 +1756,17 @@ watch(
 
           <Teleport to="body">
             <div
-              v-if="ismartPasswordOpen"
+              v-if="passwordOpen"
               class="work-ismart-modal"
               role="presentation"
-              @click.self="closeIsmartPassword"
+              @click.self="closePassword"
             >
               <form
                 class="work-ismart-dialog work-password-dialog"
                 role="dialog"
                 aria-modal="true"
                 :aria-label="t('account.center.account.changeIsmartPassword')"
-                @submit.prevent="handleSaveIsmartPassword"
+                @submit.prevent="handleSavePassword"
               >
                 <header class="work-ismart-dialog__header">
                   <div>
@@ -1755,8 +1778,8 @@ watch(
                     type="button"
                     class="work-ismart-dialog__close"
                     :aria-label="t('marketplace.myProfile.closeEdit')"
-                    :disabled="ismartPasswordSaving"
-                    @click="closeIsmartPassword"
+                    :disabled="passwordSaving"
+                    @click="closePassword"
                   />
                 </header>
                 <div class="work-ismart-dialog__body">
@@ -1764,7 +1787,7 @@ watch(
                     <label class="acct-field">
                       <span>{{ t('account.center.account.currentPassword') }}</span>
                       <input
-                        v-model="ismartPasswordForm.old_password"
+                        v-model="passwordForm.old_password"
                         class="acct-input"
                         type="password"
                         autocomplete="current-password"
@@ -1774,7 +1797,7 @@ watch(
                     <label class="acct-field">
                       <span>{{ t('account.center.account.newPassword') }}</span>
                       <input
-                        v-model="ismartPasswordForm.new_password"
+                        v-model="passwordForm.new_password"
                         class="acct-input"
                         type="password"
                         autocomplete="new-password"
@@ -1785,7 +1808,7 @@ watch(
                     <label class="acct-field">
                       <span>{{ t('account.center.account.confirmNewPassword') }}</span>
                       <input
-                        v-model="ismartPasswordForm.new_password_confirm"
+                        v-model="passwordForm.new_password_confirm"
                         class="acct-input"
                         type="password"
                         autocomplete="new-password"
@@ -1799,17 +1822,17 @@ watch(
                   <button
                     type="button"
                     class="work-action work-compact-action secondary"
-                    :disabled="ismartPasswordSaving"
-                    @click="closeIsmartPassword"
+                    :disabled="passwordSaving"
+                    @click="closePassword"
                   >
                     {{ t('account.center.common.cancel') }}
                   </button>
                   <button
                     type="submit"
                     class="work-action work-compact-action"
-                    :disabled="ismartPasswordSaving"
+                    :disabled="passwordSaving"
                   >
-                    {{ ismartPasswordSaving ? t('account.center.common.saving') : t('account.center.account.savePassword') }}
+                    {{ passwordSaving ? t('account.center.common.saving') : t('account.center.account.savePassword') }}
                   </button>
                 </footer>
               </form>
@@ -1825,8 +1848,8 @@ watch(
                 <button
                   type="button"
                   class="work-action work-compact-action secondary"
-                  :disabled="ismartPasswordSaving"
-                  @click="openIsmartPassword"
+                  :disabled="passwordSaving"
+                  @click="openPassword"
                 >
                   {{ t('account.center.account.changeIsmartPassword') }}
                 </button>

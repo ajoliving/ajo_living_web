@@ -1,7 +1,5 @@
 # docs
 
-> Level/parent: ../AGENTS.md
-
 ## 成員清單
 README.md: Docs 目錄索引與歸檔規則。
 PROMPT_INDEX.md: AI prompt、agent 規則、工具描述與 prompt 合約測試索引。
@@ -19,11 +17,13 @@ prompts/AGENTS.md: UI prompt 文件的本地維護協議。
 - `docs/PROMPT_INDEX.md` 是本目錄的 prompt/context 主索引；新增或移動 prompt、agent 規則、AI 文件生成規範或工具描述時必須同步更新。
 - `docs/prompts/` 只保存可直接複用的 UI 與頁面 prompt；活躍產品決策、驗收口徑與資料流優先放在 `docs/architecture/` 或 `docs/integrations/`，歷史產品資料只作 `docs/archive/product/` 參考。
 - `docs/integrations/` 內與 iSmart 相關的活躍接口文檔，預設以 `/Users/yangliu/Documents/Code/hk/ajo_ismart` 倉庫已暴露路由為真值來源；整理 AJO 可接入能力時，需先核對上游實際路由與 view，再更新本目錄文檔。
-- 部署類 prompt 保持在 `docs/deployment/`；執行部署前仍需按根級規則先讀部署文件與現有伺服器配置。
+- 部署類 prompt 保持在 `docs/deployment/`；執行部署前先讀部署文件與現有伺服器配置。
 - 文檔內容使用繁體中文或 English；除非維護既有文件，不新增簡體中文正文。
 - `docs/archive/`、`.claude/worktrees/`、`dist`、`node_modules`、資料庫備份與 HTML 備份不列入穩定 prompt surface，除非使用者明確要求追溯歷史。
 
 ## 變更日誌
+2026-11-25: 移除與 main 相同的指令文件及本地工具提示，保留本目錄的商城資產遷移與部署記錄。
+2026-11-25: 固定 SmartClub 僅移交商品、分類、圖片及「網店」倉的當前可售庫存。AJO 商城首期以好易聯接入微信與支付寶 H5／掃碼，以及雲閃付掃碼，信用卡暫不接入。交接欄位與測試要求記錄於 `integrations/smartclub_migration.md`。
 2026-11-23: 記錄測試 release `20261123-home-life-ui` 的生活提示右側入口及八組雙語線上驗證，保留測試資料、舊版本與生產運行狀態。
 2026-11-23: 首頁 prompt 與前端記憶統一為四件超市優惠、桌面四欄及手機兩欄；測試 release `20261123-home-four-1355` 完成八組雙語真實公開 API 版面驗證。
 2026-11-23: 記錄測試 release `20261123-home-cards-1350` 的首頁與超市共用商品卡、完整工具列移除及四組真實公開 API 瀏覽器驗證；保留資料庫、舊版本及生產運行狀態。
@@ -87,4 +87,4 @@ prompts/AGENTS.md: UI prompt 文件的本地維護協議。
 2026-08-05: 記錄測試站以受限入口密鑰換取安全 Cookie 的穩定訪問規則，取代易受網絡切換影響的 IP 白名單。
 2026-08-07: 記錄測試站按產品決策取消 Cookie access gate，改為公開直接訪問並維持資料與外部副作用隔離。
 
-[PROTOCOL]: When changing prompt-bearing docs in this directory, update `PROMPT_INDEX.md`, add a dated change-log line, and check parent `../AGENTS.md` for project-level memory changes.
+[PROTOCOL]: When changing prompt-bearing docs in this directory, update `PROMPT_INDEX.md` and add a dated change-log line.

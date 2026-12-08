@@ -25,7 +25,8 @@ watch(
   () => preferenceStore.locale,
   (locale) => {
     applyLocale(locale);
-    updateDocumentTitle(typeof route.meta.titleKey === 'string' ? route.meta.titleKey : undefined);
+    updateDocumentTitle(typeof route.meta.titleKey === 'string' ? route.meta.titleKey : undefined,
+      typeof route.meta.brandTitleKey === 'string' ? route.meta.brandTitleKey : undefined);
   },
   { immediate: true },
 );

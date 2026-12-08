@@ -54,6 +54,7 @@ go run ./http_service/cmd/server
 | 48.1 | /api/v1/auth/registration/availability | POST | 檢查 AJO 與 iSmart 的註冊電郵及手提電話是否可用 | 無 |
 | 49 | /api/v1/auth/email/register | POST | 建立電郵與手機密碼帳戶 | 無 |
 | 49.1 | /api/v1/auth/login | POST | 自動識別手提電話、電郵或 username，統一交由 iSmart Integration 登入接口驗證 | 無 |
+| 49.2 | /api/v1/me/change-password | POST | 按目前環境更新會員的登入密碼 | 有效會員 |
 | 50 | /api/v1/auth/email/login | POST | 使用郵箱密碼登入 | 無 |
 | 50.2 | /api/v1/auth/password/email/request | POST | 申請電郵重設密碼驗證碼 | 無 |
 | 50.3 | /api/v1/auth/password/email/reset | POST | 使用電郵驗證碼重設密碼 | 無 |
@@ -724,6 +725,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/v1/auth/email/register" -Metho
 
 ### 49.1 /api/v1/auth/login [POST]
 - **簡介**: 單一密碼登入入口，自動識別手提電話、電郵或 username；憑證統一交由 iSmart 驗證，不再查詢 AJO 本地帳戶密碼。
+- **隔離測試站**: 啟用 `LOCAL_TEST_LOGIN` 時，只接受該站資料庫的本地電郵密碼。
 - **識別規則**: 電郵按小寫交給 iSmart 以 `login_type=email` 驗證；8 位香港電話、`+852` 香港電話及 `+86` 中國內地電話會移除空格、連字號與括號後以 `login_type=phone` 驗證；其餘有效字串按 iSmart username 驗證。
 - **上游規則**: 憑證一律呼叫 iSmart Integration 登入接口（`ISMART_INTEGRATION_API_BASE_URL` + `/auth/login/`，可用 `POS_LOGIN_URL` 覆蓋），不再使用舊 POS Web `/poslogin`。成功後以 `ismart_msg.user_id` 綁定本地會員，本地不存在時自動建立。iSmart 上游網絡錯誤會立即中止，不會被改寫成帳密錯誤。
 - **錯誤語義**: iSmart 拒絕憑證時，統一回傳 `VALIDATION_ERROR` 與 `account or password is incorrect`，不透露帳戶是否存在。
@@ -746,6 +748,12 @@ curl -X POST "http://127.0.0.1:8080/api/v1/auth/login" \
 ```
 
 ---
+
+### 49.2 /api/v1/me/change-password [POST]
+
+使用會員 Bearer token，提交 `old_password`、`new_password` 及 `new_password_confirm`。`LOCAL_TEST_LOGIN` 模式校驗並更新目前會員的本地電郵密碼雜湊，成功時返回 `data.password_changed: true`。本地新密碼須為 8 至 256 個字元，首尾不可有空格。未登入回傳 `401`，目前密碼不符回傳 `400 VALIDATION_ERROR`，其中 `errors` 的欄位為 `old_password`、原因為 `incorrect`。每個會員十分鐘最多嘗試五次，超出回傳 `429`。
+
+標準模式沿用已連結 iSmart 帳戶的改密流程。既有 `/api/v1/me/ismart/change-password` 繼續提供 iSmart 改密。
 
 ### 50. /api/v1/auth/email/login [POST]
 - **簡介**: 使用郵箱密碼登入
@@ -4091,3 +4099,25 @@ curl -X DELETE "http://127.0.0.1:8080/api/v1/me/supermarket-offers/price-alerts/
 ```
 
 ---
+
+## 自營商城
+
+| 方法 | 路徑 | 契約 |
+| --- | --- | --- |
+| GET | `/api/v1/shop/products` | 返回已上架商品、`category_tree` 和品牌 `brands`。支援 `q`、`category_id`（包括子分類）、原有文字 `category`、`brand`、`in_stock=true`、`min_price_cents`、`max_price_cents`，以及 `sort=newest/price_asc/price_desc/sold_desc`。商品卡提供 `view_count` 和 `sold_count`，銷量統計以有效已付款商品件數計算。 |
+| GET | `/api/v1/shop/products/{id}` | 返回商品詳情及可售 `variants`。有規格的商品列表庫存為可售規格合計，選擇規格後使用其售價和庫存。 |
+| POST | `/api/v1/shop/products/{id}/view` | 商品頁成功載入後登記一次瀏覽。購物車載入詳情不增加瀏覽次數。 |
+| POST / PUT | `/api/v1/staff/shop/categories[/{id}]` | Staff 建立或更新分類、上層分類與排序。 |
+| POST / PUT | `/api/v1/staff/shop/products[/{id}]` | Staff 可提交 `category_ids` 及 `variants`。更新需提交目前的 `revision`。 |
+| POST | `/api/v1/me/shop/orders` | 會員下單。有規格商品的每行必須提交 `variant_id`。可提交 `points_used`、預期 `points_discount_cents` 及 `reward_points`，由伺服器核對。`total_cents` 為抵扣後的應付款。 |
+| GET | `/api/v1/me/shop/loyalty` | 返回會員 AJO 積分餘額、`points_per_hkd` 及 `reward_per_hkd`。 |
+| GET / PUT | `/api/v1/staff/shop/loyalty` | Staff 讀取及設定抵扣與回贈比例。 |
+| GET | `/api/v1/shop/fulfilment` | 返回全局順豐運費、免運小計門檻、AJO 自取門店及順豐網點可用狀態。 |
+| GET | `/api/v1/shop/sf-pickup-points` | 返回香港順豐站及自助櫃和對應地圖座標。`region` 為 `hong_kong_island`、`kowloon` 或 `new_territories`，`district` 與 `district_en` 為地區名稱。受限網點的 `access` 為 `residents` 或 `restricted`。 |
+| PUT | `/api/v1/staff/shop/fulfilment` | Staff 設定運費、免運小計門檻及 AJO 自取門店。 |
+| POST | `/api/v1/shop/guest-orders` | 訪客線上下單，`X-Shop-Guest-Token` 為客戶端安全隨機生成的 64 位小寫十六進位值。 |
+| GET / POST | `/api/v1/shop/guest-orders/{id}`、`/payment`、`/cancel` | 訪客用同一訂單密鑰查單、付款或取消。 |
+| POST | `/api/v1/staff/shop/orders/{id}/refund` | Staff 在原付款渠道完成全額退款後提交 `{"completed":true,"note":"憑證號或備註"}`。`note` 選填。重複登記返回同一筆已退款訂單。未交付的訂單取消及回補庫存，已交付或已交予順豐的訂單保留原履約紀錄。 |
+| POST | `/api/v1/shop/payments/easylink/notify` | 驗證好易聯付款通知的表單簽名及交易資料後回應 `success`。 |
+
+結帳提交 `fulfilment`。順豐送貨上門用 `delivery` 及 `address`，順豐網點用 `sf_pickup` 及 `pickup_code`，AJO 自取用 `store_pickup`。伺服器核對前端帶回的 `shipping_fee_cents`、計算訂單總額並保存來源網點的地址。AJO 自取履約狀態為 `ready_for_pickup` 與 `collected`。

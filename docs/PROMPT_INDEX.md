@@ -12,35 +12,29 @@
 ## Prompt Surfaces
 | Surface | File | Purpose | Protected by |
 | --- | --- | --- | --- |
-| Repository operating rules | `AGENTS.md` | Project-wide agent rules, product boundaries, module ownership, communication style, and deployment guardrails. | Manual review before edits |
 | Active frontend rules | `web_new/AGENTS.md` | Vue 3 frontend structure, page singleton layout, API boundaries, component rules, and implementation style for the active web project. | `npm run typecheck`, `npm run test:unit` when frontend behavior changes |
-| Backend rules | `http_service/AGENTS.md` | Go service layering, model/API ownership, legacy integration rules, comments, tests, and deployment safeguards. | `go test ./...` when backend behavior changes |
-| Archived frontend rules | `web/AGENTS.md` | Historical frontend reference; not the default target for new work. | Manual review only when user explicitly asks to modify `web` |
 | Docs memory map | `docs/AGENTS.md` | Local ownership map for documentation, prompts, and maintenance protocol. | Manual review |
 | Prompt directory map | `docs/prompts/AGENTS.md` | Local ownership and maintenance rules for reusable UI prompt files. | Manual review |
 | Deployment prompt map | `docs/deployment/AGENTS.md` | Local ownership and safety protocol for deployment prompt files. | Manual server inspection before deployment |
 | Frontend page memory map | `web_new/src/pages/AGENTS.md` | Local page tree ownership, module boundaries, and UI prompt landing rules. | `npm run typecheck`, `npm run test:unit` when frontend behavior changes |
 | Backend internal memory map | `http_service/internal/AGENTS.md` | Local backend layer ownership, domain boundaries, and API contract impact rules. | `go test ./...` when backend behavior changes |
+| SmartClub asset migration | `docs/integrations/smartclub_migration.md` | Storeberry asset scope, source export checks, and EasyLink handoff for new AJO Shop transactions. | Compare source identifiers, cutover inventory, and approved payment channels |
 | Public UI baseline prompt | `docs/prompts/ajo-living-public-ui-style-prompt.md` | Reusable baseline for formal AJO Living public page UI, copy, layout, and visual restrictions. | Manual visual review and responsive check |
 | Page UI prompts | `docs/prompts/home-page-prompt.md`, `docs/prompts/login-page-prompt.md`, `docs/prompts/marketplace-discover-page-prompt.md`, `docs/prompts/marketplace-filter-page-prompt.md`, `docs/prompts/marketplace-publish-page-prompt.md` | Reusable page-specific UI prompts for frontend implementation or redesign work. | Manual visual review and relevant frontend checks |
 | Form dialog prompt | `docs/prompts/global-form-dialog-prompt.md` | Reusable form modal structure, field, state, and acceptance rules. | Manual review and relevant form tests |
 | Deployment prompts | `docs/deployment/server-deployment-ai-prompt.md`, `docs/deployment/oss-cdn-letsencrypt-renewal-prompt.md` | Server deployment, existing infrastructure, SSL renewal, and operational safety instructions. | Manual server inspection before deployment |
 | API documentation prompt | `docs/development/api-documentation-guide.md` | AI-facing structure and execution prompt for generating HTTP API documentation. | Manual contract review |
 | Domestic SMS OTP setup | `http_service/doc/sms.md` | Alibaba Cloud mainland OTP configuration, security boundary, and runtime limits. | `go test ./...` and manual production credential verification |
-| Project skill prompt | `.codex/skills/form-to-view-parity-audit/SKILL.md`, `.codex/skills/form-to-view-parity-audit/agents/openai.yaml` | Local Codex skill for form-to-view parity audits and its default prompt. | Manual audit output review |
 | GitHub assistant instructions | `.github/copilot-instructions.md` | Reserved assistant instruction surface; currently empty. | Manual review if populated |
 
 ## Runtime Prompt Chain
 - Product runtime code currently has no LLM request chain and no model-facing prompt builder.
-- Repository work starts from `AGENTS.md`, then follows the nearest child `AGENTS.md` for touched files.
+- Consult the applicable local instructions for the directories being edited.
 - UI prompt work uses `docs/prompts/AGENTS.md`, the relevant prompt file, `web_new/AGENTS.md`, and `web_new/src/pages/AGENTS.md`, then verifies against the relevant page and responsive states.
 - Deployment work uses `docs/deployment/AGENTS.md` and `docs/deployment/server-deployment-ai-prompt.md`, then must inspect the live server configuration before changing deployment state.
-- Backend contract work uses `http_service/AGENTS.md` and `http_service/internal/AGENTS.md` before changing handler, service, model, router, or API docs.
-- Form parity work uses `.codex/skills/form-to-view-parity-audit/SKILL.md`, then traces form input, payload, API model, preview, public display, validation, and tests.
+- Backend contract work uses `http_service/internal/AGENTS.md` before changing handler, service, model, router, or API docs.
 
 ## Tool And Schema Prompts
-- `.codex/skills/form-to-view-parity-audit/SKILL.md` defines the local parity-audit workflow and output contract.
-- `.codex/skills/form-to-view-parity-audit/agents/openai.yaml` defines the default prompt shown to the related skill interface.
 - `docs/development/api-documentation-guide.md` contains an AI execution prompt for API documentation generation.
 - No product runtime tool schema or hidden model policy file is present as of 2026-07-08.
 
@@ -85,6 +79,9 @@ No direct prompt regression test currently guards prompt wording or localization
 - Do not index generated output, `dist`, `node_modules`, `.claude/worktrees`, `docs/archive`, database dumps, or backups as stable prompt surfaces.
 
 ## Change Log
+2026-11-25: Added the SmartClub category tree and independent option inventory, atomic asset snapshot import, and staff pre-dispatch EasyLink refunds. Catalogue validation uses synthetic data before cutover.
+2026-11-25: Removed inherited agent instruction and local tool prompt entries for the files cleaned up on `shop-service`.
+2026-11-25: Recorded SmartClub asset-only migration, verified Storeberry product and inventory exports and image candidates, and limited inventory to the active online warehouse. New AJO Shop payments use independent EasyLink checkout and callback records for WeChat Pay, Alipay, and UnionPay QR. Card payments and historical Storeberry operations are outside the initial scope.
 2026-11-23: Recorded shared CameraFrame response checks for member and staff CCTV; JSON failures render as text instead of browser JSON documents. Coverage: `web_new/src/shared/components/base/CameraFrame.spec.ts`.
 2026-11-23: Deployed testing release `20261123-home-life-ui` from the previous release snapshot with daily-information links aligned to each heading's right side. All 41 related tests, builds, eight bilingual live public API browser scenarios and health checks passed; testing data, old releases, production runtime and shared FRP were preserved.
 2026-11-23: Homepage page memory records daily-information query links on the right of each item heading, matching transport text-and-arrow actions while preserving mobile wrapping and desktop columns.
@@ -179,7 +176,7 @@ No direct prompt regression test currently guards prompt wording or localization
 2026-08-23: Recorded the supermarket series flow: cards open product detail directly; product detail shows only reviewed `sameSeries` formula and pack combinations, then navigates to the selected concrete product code.
 2026-08-24: Recorded the supermarket offer display trial: original-price labels are hidden from card and store comparison surfaces, and discount intensity is the lowest-price advantage over the second-lowest current store price.
 2026-08-14: Recorded the paired Feishu direct-message entry for the local workspace-scoped Codex CLI session, including its separation from desktop Codex tasks, credential boundary, and the current no-resume execution requirement.
-2026-07-08: Established the project prompt/context index and connected docs, AGENTS files, deployment prompts, and local Codex skill prompts.
+2026-07-08: Established the project prompt/context index and connected docs, AGENTS files, and deployment prompts.
 2026-07-08: Added local memory maps for reusable UI prompts, deployment prompts, frontend pages, and backend internal layers.
 2026-07-08: Archived docs product, prototypes, and backups under `docs/archive` and excluded them from prompt/context indexing.
 2026-07-08: Recorded POS iSmart relay v2 deployment chain and verification rules in the deployment prompt.

@@ -76,6 +76,7 @@ export const isIntegrationBusinessAuthError = (error: unknown): boolean => {
       url.includes('/me/payments/pos/')
       || url.includes('/me/pos/')
       || url.includes('/me/ismart/')
+      || url === '/me/change-password'
       || url.includes('/me/security/icctv/')
     ) &&
     data?.code === 'AUTH_REQUIRED' &&

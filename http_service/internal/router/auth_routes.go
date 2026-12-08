@@ -6,6 +6,7 @@
 package router
 
 import (
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -64,4 +65,10 @@ func registerAuthRoutes(
 		return "auth_refresh:" + c.ClientIP()
 	}), authHandler.RefreshTokens)
 	api.POST("/auth/logout", requireAuth, authHandler.Logout)
+}
+
+func registerPasswordChangeRoute(api *gin.RouterGroup, changePassword, requireActive gin.HandlerFunc, limiter *middleware.InMemoryLimiter) {
+	api.POST("/me/change-password", requireActive, limiter.Limit(5, 10*time.Minute, func(c *gin.Context) string {
+		return "password_change:" + strconv.FormatInt(middleware.GetCurrentUser(c).UserID, 10)
+	}), changePassword)
 }

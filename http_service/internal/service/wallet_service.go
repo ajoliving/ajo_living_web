@@ -302,6 +302,10 @@ func (s *WalletService) ListTransactions(ctx context.Context, userID int64, page
 
 // 20. SpendPointsWithTx debits points inside an existing business transaction.
 func (s *WalletService) SpendPointsWithTx(ctx context.Context, tx *gorm.DB, params WalletSpendParams) (*PointsChargeResponse, error) {
+	return s.debitPointsWithTx(ctx, tx, params, false)
+}
+
+func (s *WalletService) debitPointsWithTx(ctx context.Context, tx *gorm.DB, params WalletSpendParams, allowNegative bool) (*PointsChargeResponse, error) {
 	if params.Amount <= 0 {
 		return nil, errcode.New(errcode.CodeValidationError, "points amount must be positive")
 	}
@@ -322,7 +326,7 @@ func (s *WalletService) SpendPointsWithTx(ctx context.Context, tx *gorm.DB, para
 	if err != nil {
 		return nil, err
 	}
-	if account.Balance < params.Amount {
+	if !allowNegative && account.Balance < params.Amount {
 		return nil, errcode.New(errcode.CodePointsInsufficient, "insufficient AJO points")
 	}
 
@@ -886,8 +890,14 @@ func (s *WalletService) ensureAccount(ctx context.Context, tx *gorm.DB, userID i
 			return nil, errcode.New(errcode.CodeInternalError, "failed to load wallet account")
 		}
 		account = model.WalletAccount{UserID: userID, Balance: 0, TotalEarned: 0, TotalSpent: 0, Version: 1}
-		if err := tx.WithContext(ctx).Create(&account).Error; err != nil {
+		create := tx.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&account)
+		if create.Error != nil {
 			return nil, errcode.New(errcode.CodeInternalError, "failed to create wallet account")
+		}
+		if create.RowsAffected == 0 {
+			if err := tx.WithContext(ctx).Where("user_id = ?", userID).First(&account).Error; err != nil {
+				return nil, errcode.New(errcode.CodeInternalError, "failed to load wallet account")
+			}
 		}
 	}
 	return &account, nil

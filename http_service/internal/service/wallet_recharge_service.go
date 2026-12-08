@@ -435,19 +435,24 @@ func (s *WalletService) paymentChannelConfig(payChannel string) (config.PaymentC
 
 // 13. postPaymentGateway sends a JSON request to EasyLink.
 func (s *WalletService) postPaymentGateway(ctx context.Context, pathname string, payload map[string]any) (map[string]any, error) {
+	client := &http.Client{Timeout: s.runtime.Config.PaymentRequestTimeout}
+	return postEasyLinkGateway(ctx, client, s.runtime.Config.PaymentGatewayBaseURL, pathname, payload)
+}
+
+// 13.1 postEasyLinkGateway provides shared JSON transport for wallet and shop payments.
+func postEasyLinkGateway(ctx context.Context, client *http.Client, origin, pathname string, payload map[string]any) (map[string]any, error) {
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return nil, errcode.New(errcode.CodeInternalError, "failed to encode payment request")
 	}
 
-	requestURL := strings.TrimRight(s.runtime.Config.PaymentGatewayBaseURL, "/") + pathname
+	requestURL := strings.TrimRight(origin, "/") + pathname
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, requestURL, bytes.NewReader(body))
 	if err != nil {
 		return nil, errcode.New(errcode.CodeInternalError, "failed to create payment request")
 	}
 	request.Header.Set("Content-Type", "application/json;charset=UTF-8")
 
-	client := &http.Client{Timeout: s.runtime.Config.PaymentRequestTimeout}
 	response, err := client.Do(request)
 	if err != nil {
 		return nil, errcode.New(errcode.CodeInternalError, "payment gateway request failed")

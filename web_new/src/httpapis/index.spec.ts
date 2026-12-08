@@ -30,6 +30,7 @@ describe('isIntegrationBusinessAuthError', () => {
     ['/me/pos/buildings', 'pos token expired'],
     ['/me/payments/pos/history', 'ismart login is required'],
     ['/me/ismart/subaccounts', 'ismart login is required'],
+    ['/me/change-password', 'ismart login is required'],
     ['/me/security/icctv/public-cameras', 'ismart login is required'],
   ])('recognizes business authentication failure for %s', (url, message) => {
     expect(isIntegrationBusinessAuthError(createAuthError(url, message))).toBe(true);

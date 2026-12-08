@@ -50,18 +50,12 @@ func (h *IsmartExternalHandler) ChangePassword(c *gin.Context) {
 		errcode.WriteError(c, errcode.New(errcode.CodeAuthRequired, "login required"))
 		return
 	}
-	var request struct {
-		OldPassword        string `json:"old_password"`
-		NewPassword        string `json:"new_password"`
-		NewPasswordConfirm string `json:"new_password_confirm"`
-	}
+	var request service.PasswordChangeParams
 	if err := c.ShouldBindJSON(&request); err != nil {
 		errcode.WriteError(c, errcode.New(errcode.CodeValidationError, "invalid password payload"))
 		return
 	}
-	result, err := h.ismartService.ChangeIsmartPassword(c.Request.Context(), user.UserID, service.IsmartPasswordChangeParams{
-		OldPassword: request.OldPassword, NewPassword: request.NewPassword, NewPasswordConfirm: request.NewPasswordConfirm,
-	})
+	result, err := h.ismartService.ChangeIsmartPassword(c.Request.Context(), user.UserID, request)
 	if err != nil {
 		errcode.WriteError(c, err)
 		return

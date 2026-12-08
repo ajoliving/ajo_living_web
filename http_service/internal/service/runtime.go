@@ -28,6 +28,7 @@ type Runtime struct {
 	CacheStore      CacheStore
 	OTPStore        *OTPStore
 	WalletService   *WalletService
+	ShopSFPickup    *ShopSFPickupCatalogue
 	Now             func() time.Time
 }
 

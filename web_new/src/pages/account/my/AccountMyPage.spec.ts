@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
   submitOwnerBindingRequest: vi.fn(),
   loadCurrentUser: vi.fn(),
   pushToast: vi.fn(),
-  changeMemberIsmartPassword: vi.fn(),
+  changeMemberPassword: vi.fn(),
   updateMemberIsmartProfile: vi.fn(),
   updateMe: vi.fn(),
   routerPush: vi.fn(),
@@ -138,7 +138,7 @@ vi.mock('@/httpapis/building', () => ({
 }));
 
 vi.mock('@/httpapis/me', () => ({
-  changeMemberIsmartPassword: mocks.changeMemberIsmartPassword,
+  changeMemberPassword: mocks.changeMemberPassword,
   updateMe: mocks.updateMe,
   updateMemberIsmartProfile: mocks.updateMemberIsmartProfile,
 }));
@@ -252,7 +252,7 @@ describe('AccountMyPage lazy data loading', () => {
     mocks.submitOwnerBindingRequest.mockReset();
     mocks.loadCurrentUser.mockReset();
     mocks.pushToast.mockReset();
-    mocks.changeMemberIsmartPassword.mockReset();
+    mocks.changeMemberPassword.mockReset();
     mocks.updateMemberIsmartProfile.mockReset();
     mocks.routerPush.mockReset();
     mocks.routerBack.mockReset();
@@ -286,7 +286,7 @@ describe('AccountMyPage lazy data loading', () => {
         },
       },
     });
-    mocks.changeMemberIsmartPassword.mockResolvedValue({ data: { data: {} } });
+    mocks.changeMemberPassword.mockResolvedValue({ data: { data: {} } });
     mocks.updateMe.mockReset();
     mocks.updateMe.mockResolvedValue({
       data: {
@@ -434,11 +434,34 @@ describe('AccountMyPage lazy data loading', () => {
     (dialog?.querySelector('button[type="submit"]') as HTMLButtonElement).click();
     await flushPromises();
 
-    expect(mocks.changeMemberIsmartPassword).toHaveBeenCalledWith({
+    expect(mocks.changeMemberPassword).toHaveBeenCalledWith({
       old_password: 'current-password',
       new_password: 'new-password',
       new_password_confirm: 'new-password',
     });
+  });
+
+  it.each([
+    [404, '<html>Not Found</html>', 'passwordSaveError'],
+    [400, { code: 'VALIDATION_ERROR', errors: [{ field: 'old_password', reason: 'incorrect' }] }, 'currentPasswordIncorrect'],
+    [429, { code: 'RATE_LIMITED' }, 'passwordRateLimited'],
+  ])('shows the appropriate password update error for status %s', async (status, data, messageKey) => {
+    const wrapper = await mountAccountPage();
+    mocks.changeMemberPassword.mockRejectedValueOnce({ isAxiosError: true, response: { status, data } });
+    const button = wrapper.findAll('button').find((item) => item.text() === i18n.global.t('account.center.account.changeIsmartPassword'));
+    await button!.trigger('click');
+
+    const dialog = document.body.querySelector('.work-password-dialog')!;
+    const values = ['current-password', 'new-password', 'new-password'];
+    dialog.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((input, index) => {
+      input.value = values[index]!;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    await flushPromises();
+
+    expect(mocks.pushToast).toHaveBeenCalledWith(i18n.global.t(`account.center.account.${messageKey}`), 'error');
+    expect(document.body.querySelector('.work-password-dialog')).toBeTruthy();
   });
 
   it('submits the editable iSmart profile fields through the documented proxy', async () => {

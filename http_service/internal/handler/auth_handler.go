@@ -109,6 +109,25 @@ func NewAuthHandler(authService *service.AuthService) *AuthHandler {
 	return &AuthHandler{authService: authService}
 }
 
+// ChangeLocalTestPassword verifies and updates the current member's isolated login credential.
+func (h *AuthHandler) ChangeLocalTestPassword(c *gin.Context) {
+	user := currentUser(c)
+	if user == nil {
+		errcode.WriteError(c, errcode.New(errcode.CodeAuthRequired, "login required"))
+		return
+	}
+	var request service.PasswordChangeParams
+	if err := c.ShouldBindJSON(&request); err != nil {
+		errcode.WriteError(c, errcode.New(errcode.CodeValidationError, "invalid password payload"))
+		return
+	}
+	if err := h.authService.ChangeLocalTestPassword(c.Request.Context(), user.UserID, request); err != nil {
+		errcode.WriteError(c, err)
+		return
+	}
+	errcode.Success(c, gin.H{"password_changed": true})
+}
+
 // 10. RequestOTP handles OTP request calls.
 func (h *AuthHandler) RequestOTP(c *gin.Context) {
 	var request otpRequest
