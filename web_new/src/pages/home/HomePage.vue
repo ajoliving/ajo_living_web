@@ -166,15 +166,15 @@ const markFailedImage = (url: string): void => {
 
 // 6. 切換物業或語系即清除舊讀數，避免稍後完成的請求覆蓋目前資料。
 watch(
-  [requestedBuilding, environmentEstate, () => preferenceStore.locale, environmentRetry],
-  async ([buildingID, estate, locale], _previous, onCleanup) => {
+  [requestedBuilding, environmentEstate, () => preferenceStore.locale, environmentRetry, () => sessionStore.isAuthenticated],
+  async ([buildingID, estate, locale, _retry, authenticated], _previous, onCleanup) => {
     const request = new AbortController();
     onCleanup(() => request.abort());
     environment.value = null;
     loadingEnvironment.value = true;
     try {
       const { data } = await fetchHomeEnvironment(
-        { lang: locale === 'en' ? 'en' : 'tc', ...(estate ? { estate } : buildingID ? { building_id: buildingID } : {}) },
+        { lang: locale === 'en' ? 'en' : 'tc', ...(estate ? { estate } : buildingID ? { building_id: buildingID } : {}), ...(authenticated ? { detail: 'forecast' as const } : {}) },
         request.signal,
       );
       if (!request.signal.aborted) environment.value = data.data;

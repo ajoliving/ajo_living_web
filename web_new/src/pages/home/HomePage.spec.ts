@@ -413,6 +413,8 @@ describe('HomePage', () => {
       ...cityEnvironment,
       scope: 'building',
       building_name: '柏蔚山',
+      humidity: 93, uv: 0,
+      forecast_days: [{ date: '2026-11-21', min: 16, max: 24, description: '大致天晴' }],
       temperature: { value: 19, station: '跑馬地', observed_at: '2026-11-20T11:45:00+08:00' },
       rainfall: { value: 0, district: '東區', observed_at: '2026-11-20T11:30:00+08:00' },
       air_quality: { value: '3', station: '東區監測站', observed_at: '2026-11-20T11:00:00+08:00' },
@@ -422,11 +424,14 @@ describe('HomePage', () => {
 
     const panel = wrapper.get('section.home-environment');
     expect(mockedFetchEnvironment).toHaveBeenCalledWith(
-      { lang: 'tc', building_id: 'owner-building' },
+      { lang: 'tc', building_id: 'owner-building', detail: 'forecast' },
       expect.any(AbortSignal),
     );
     expect(panel.text()).toContain('社區環境');
     expect(panel.text()).toContain('柏蔚山');
+    expect(panel.text()).toContain('93%');
+    expect(panel.text()).toContain('京士柏紫外線指數 0');
+    expect(panel.get('.environment-forecast').text()).toContain('16–24 °C');
     expect(panel.get('[data-metric="temperature"]').text()).toContain('跑馬地');
     expect(panel.get('[data-metric="rainfall"]').text()).toContain('0 毫米');
     expect(panel.get('[data-metric="air-quality"]').text()).toContain('東區監測站');
@@ -437,7 +442,7 @@ describe('HomePage', () => {
     await mountHome({ member_status: 'pending_review', bound_building_ids: ['stored-building'] });
     await flushPromises();
 
-    expect(mockedFetchEnvironment).toHaveBeenCalledWith({ lang: 'tc', estate: 'seaview' }, expect.any(AbortSignal));
+    expect(mockedFetchEnvironment).toHaveBeenCalledWith({ lang: 'tc', estate: 'seaview', detail: 'forecast' }, expect.any(AbortSignal));
   });
 
   it('ignores a late response after switching or clearing the current property', async () => {
@@ -533,6 +538,8 @@ describe('HomePage', () => {
       ...cityEnvironment,
       scope: 'reference',
       building_name: '柏蔚山',
+      humidity: 93, uv: 0,
+      forecast_days: [{ date: '2026-11-21', min: 16, max: 24, description: '大致天晴' }],
       transport: { station: '北角', line: '港島綫', nearby: true, arrivals: [] },
       parking: { name: '北角停車場', spaces: 0, observed_at: '2026-11-20T11:30:00+08:00' },
       emergency: { hospital: '東區尤德夫人那打素醫院', wait: '20 分鐘', category: '3', nearby: true },

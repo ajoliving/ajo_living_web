@@ -200,6 +200,7 @@ const inspectLayout = async (page) => page.evaluate(() => {
   const navRect = nav.getBoundingClientRect();
   const tabs = [...nav.querySelectorAll('.work-nav-item')];
   return {
+    unwantedSummary: Boolean(root.querySelector('.building-local-weather, .building-pending-cases')),
     documentOverflow: document.documentElement.scrollWidth - innerWidth,
     overflows, controls,
     selectedTabIndex: tabs.findIndex((tab) => tab.getAttribute('aria-current') === 'page'),
@@ -282,7 +283,7 @@ try {
       const home = await inspectLayout(page);
       report.results.push({
         ...scenario, module: 'home', state: 'default',
-        pass: home.documentOverflow <= 1 && home.navigation.visible && home.navigation.visibleTabs === modules.length
+        pass: !home.unwantedSummary && home.documentOverflow <= 1 && home.navigation.visible && home.navigation.visibleTabs === modules.length
           && home.navigation.iconCount === modules.length && home.visiblePanels.length === 0
           && home.navigation.scrollWidth <= home.navigation.clientWidth + 1,
         ...home,
@@ -321,7 +322,7 @@ try {
           && (scenario.width < 1024
             ? !layout.navigation.visible && layout.navigation.backVisible
             : layout.navigation.left >= -1 && layout.navigation.right <= scenario.width + 1);
-        const pass = layout.documentOverflow <= 1 && (scenario.width >= 1024 || layout.overflows.length === 0) && layout.controls.length === 0
+        const pass = !layout.unwantedSummary && layout.documentOverflow <= 1 && (scenario.width >= 1024 || layout.overflows.length === 0) && layout.controls.length === 0
           && navigationFits && layout.selectedTabIndex === index && layout.visiblePanels.length === 1 && layout.visiblePanels[0] === module;
         report.results.push({ ...scenario, module, state, pass, ...layout });
       };

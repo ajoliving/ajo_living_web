@@ -22,6 +22,9 @@ const tileCount = computed(() => {
   return [temperature, forecast, rainfall, airQuality].filter(Boolean).length;
 });
 // 1. 以香港時間顯示來源的觀測時間，而非瀏覽器的載入時間。
+const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, {
+  timeZone: 'Asia/Hong_Kong', weekday: 'short', month: 'numeric', day: 'numeric',
+}));
 const observationTime = (value: string): string => formatObservationTime(value, locale.value);
 </script>
 
@@ -92,6 +95,22 @@ const observationTime = (value: string): string => formatObservationTime(value, 
         </dd>
       </div>
     </dl>
+    <template v-if="!loading && environment">
+      <p v-if="environment.humidity != null || environment.uv != null" class="environment-extra">
+        <span v-if="environment.humidity != null">{{ t('home.environment.humidity', { value: environment.humidity }) }}</span>
+        <span v-if="environment.uv != null">{{ t('home.environment.uv', { value: environment.uv }) }}</span>
+      </p>
+      <div v-if="environment.forecast_days?.length" class="environment-forecast">
+        <h3>{{ t('home.environment.nineDay') }}</h3>
+        <ul tabindex="0" :aria-label="t('home.environment.nineDay')">
+          <li v-for="day in environment.forecast_days" :key="day.date">
+            <time :datetime="day.date">{{ dateFormat.format(new Date(day.date + 'T12:00:00+08:00')) }}</time>
+            <strong>{{ t('home.environment.temperatureRange', { min: day.min, max: day.max }) }}</strong>
+            <span>{{ day.description }}</span>
+          </li>
+        </ul>
+      </div>
+    </template>
   </section>
 </template>
 
@@ -228,6 +247,13 @@ const observationTime = (value: string): string => formatObservationTime(value, 
   outline: 2px solid rgb(var(--color-primary));
   outline-offset: 2px;
 }
+
+.environment-extra { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0; color: rgb(var(--color-text-muted)); font-size: 13px; }
+.environment-forecast { min-width: 0; margin-top: 16px; }
+.environment-forecast h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.environment-forecast ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 1fr); gap: 8px; overflow-x: auto; margin: 0; padding: 2px 2px 8px; list-style: none; }
+.environment-forecast li { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 12px; border: 1px solid rgb(var(--color-border)); border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
+.environment-forecast li span { color: rgb(var(--color-text-muted)); }
 
 @media (min-width: 768px) {
   .environment-grid-wide {

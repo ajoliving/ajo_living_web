@@ -79,6 +79,7 @@ No direct prompt regression test currently guards prompt wording or localization
 - Do not index generated output, `dist`, `node_modules`, `.claude/worktrees`, `docs/archive`, database dumps, or backups as stable prompt surfaces.
 
 ## Change Log
+2026-12-09: Homepage weather includes member forecasts; My Building omits weather and pending-case summaries.
 2026-11-25: Added the SmartClub category tree and independent option inventory, atomic asset snapshot import, and staff pre-dispatch EasyLink refunds. Catalogue validation uses synthetic data before cutover.
 2026-11-25: Removed inherited agent instruction and local tool prompt entries for the files cleaned up on `shop-service`.
 2026-11-25: Recorded SmartClub asset-only migration, verified Storeberry product and inventory exports and image candidates, and limited inventory to the active online warehouse. New AJO Shop payments use independent EasyLink checkout and callback records for WeChat Pay, Alipay, and UnionPay QR. Card payments and historical Storeberry operations are outside the initial scope.
