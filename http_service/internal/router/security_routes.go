@@ -18,4 +18,14 @@ func registerSecurityRoutes(
 	requireAuth gin.HandlerFunc,
 ) {
 	api.GET("/me/security/icctv/public-cameras", requireAuth, securityICCTVHandler.GetPublicCameras)
+	api.GET("/me/security/doorbell/:operation", requireAuth, securityICCTVHandler.Doorbell)
+	api.POST("/me/security/doorbell/:operation", requireAuth, securityICCTVHandler.Doorbell)
+}
+
+// registerDoorbellAdminRoutes is restricted to AJO staff.
+func registerDoorbellAdminRoutes(api *gin.RouterGroup, h *handler.SecurityICCTVHandler, requireStaff gin.HandlerFunc) {
+	api.GET("/staff/doorbells", requireStaff, h.DoorbellAdmin)
+	api.POST("/staff/doorbells", requireStaff, h.DoorbellAdmin)
+	api.PATCH("/staff/doorbells/:deviceID", requireStaff, h.DoorbellAdmin)
+	api.GET("/staff/doorbells/:deviceID/secret", requireStaff, h.DoorbellAdmin)
 }

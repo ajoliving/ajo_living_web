@@ -1,0 +1,4 @@
+# 设备模拟器依赖（与后端 requirements.txt 独立）
+#   pip install -r scripts/sim-requirements.txt
+aiohttp>=3.9
+Pillow>=10

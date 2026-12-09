@@ -268,6 +268,13 @@ set_env "OSS_CALLBACK_URL" "$APP_API_PUBLIC_BASE_URL/api/v1/oss/callback"
 set_env "WALLET_RECHARGE_RETURN_BASE_URL" "$APP_PUBLIC_BASE_URL"
 set_env "WALLET_RECHARGE_NOTIFY_URL" "$APP_API_PUBLIC_BASE_URL/api/v1/payments/easylink/notify"
 set_env "WEB_PUBLIC_DIR" "$WEB_DIR/current_public"
+# The doorbell gateway is local to the application host and has its own service key.
+if [ -f /home/admin/doorbell_test/platform.env ]; then
+  doorbell_service_key="$(bash -c 'source "$1"; printf %s "$DOORBELL_SERVICE_KEY"' _ /home/admin/doorbell_test/platform.env)"
+  set_env "DOORBELL_SERVICE_URL" "http://127.0.0.1:20052"
+  set_env "DOORBELL_SERVICE_KEY" "$doorbell_service_key"
+  set_env "DOORBELL_PUBLIC_URL" "https://$WEB_DOMAIN/doorbell"
+fi
 # 統一登入改走 iSmart Integration 登入接口，覆蓋生產 env 帶來的舊 POS Web 地址。
 set_env "POS_LOGIN_URL" "https://ismart.ajoliving.com/api/v1/integration/auth/login/"
 chmod 600 "$APP_DIR/.env"
@@ -371,6 +378,8 @@ server {
     if (\$http_x_ajo_forwarded_proto != "https") {
         return 301 https://\$host\$request_uri;
     }
+
+    include /etc/nginx/snippets/ajoliving-doorbell-application*.conf;
 
     location ^~ /api/v1/realtime/ws {
         proxy_pass http://127.0.0.1:$APP_PORT;

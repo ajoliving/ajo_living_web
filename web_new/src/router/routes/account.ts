@@ -15,6 +15,7 @@ const LoginPage = () => import('@/pages/account/login/LoginPage.vue');
 const MarketplaceListingEditorPage = () =>
   import('@/pages/marketplace/my_listings/editor/MarketplaceListingEditorPage.vue');
 const MarketplaceManagementPage = () => import('@/pages/marketplace/management/Page.vue');
+const DoorbellManagementPage = () => import('@/pages/marketplace/management/widgets/ManagementDoorbellPanel.vue');
 const MarketplaceManagementRewardAdEditorPage = () =>
   import('@/pages/marketplace/management/reward_ad_editor/Page.vue');
 const MarketplaceMyFavoritesPage = () =>
@@ -70,6 +71,12 @@ export const accountRoutes: RouteRecordRaw[] = [
     name: 'ForgotPassword',
     component: ForgotPasswordPage,
     meta: { titleKey: 'auth.forgotPassword' },
+  },
+  {
+    path: '/account/doorbell-management',
+    name: 'DoorbellManagement',
+    component: DoorbellManagementPage,
+    meta: { titleKey: 'marketplace.management.doorbell.title', requiresAuth: true, requiresStaff: true },
   },
   {
     path: '/account/marketplace/management',

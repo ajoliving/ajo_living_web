@@ -26,6 +26,7 @@ import ManagementSystemNoticesPage from './system_notices/Page.vue';
 import ManagementWalletTransactionsPage from './wallet_transactions/Page.vue';
 import ManagementBuildingChatsPage from './building_chats/Page.vue';
 import ManagementIcctvPanel from './widgets/ManagementIcctvPanel.vue';
+import ManagementDoorbellPanel from './widgets/ManagementDoorbellPanel.vue';
 import ManagementAdSettingsPanel from './widgets/ManagementAdSettingsPanel.vue';
 import AppIcon from '@/shared/components/base/AppIcon.vue';
 import AccountMobileBack from '@/shared/components/navigation/AccountMobileBack.vue';
@@ -36,6 +37,7 @@ type ManagementTab =
   | 'admin-properties'
   | 'admin-homes'
   | 'admin-icctv'
+  | 'admin-doorbell'
   | 'admin-members'
   | 'admin-agency-companies'
   | 'admin-building-chats'
@@ -53,11 +55,13 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const defaultTab: ManagementTab = 'admin-furniture';
+const doorbellEnabled = import.meta.env.VITE_ENABLE_DOORBELL === '1';
 const validTabs: ManagementTab[] = [
   'admin-furniture',
   'admin-properties',
   'admin-homes',
   'admin-icctv',
+  ...(doorbellEnabled ? ['admin-doorbell' as const] : []),
   'admin-members',
   'admin-agency-companies',
   'admin-building-chats',
@@ -73,6 +77,7 @@ const navItems = computed<ManagementTabNavItem[]>(() => [
   { key: 'admin-properties', label: t('marketplace.management.propertySales') },
   { key: 'admin-homes', label: t('marketplace.management.servicedApartments') },
   { key: 'admin-icctv', label: t('marketplace.management.icctv') },
+  ...(doorbellEnabled ? [{ key: 'admin-doorbell' as const, label: t('marketplace.management.doorbell.title') }] : []),
   { key: 'admin-members', label: t('marketplace.management.members') },
   { key: 'admin-agency-companies', label: t('marketplace.management.agencyCompany.title') },
   { key: 'admin-building-chats', label: t('marketplace.management.buildingChats.navTitle') },
@@ -96,6 +101,7 @@ const navIcons: Record<ManagementTab, 'browse' | 'home' | 'building' | 'view' | 
   'admin-properties': 'home',
   'admin-homes': 'building',
   'admin-icctv': 'view',
+  'admin-doorbell': 'view',
   'admin-members': 'user',
   'admin-agency-companies': 'building',
   'admin-building-chats': 'message',
@@ -114,6 +120,8 @@ const activeComponent = computed(() => {
       return ManagementServicedApartmentsPage;
     case 'admin-icctv':
       return ManagementIcctvPanel;
+    case 'admin-doorbell':
+      return ManagementDoorbellPanel;
     case 'admin-members':
       return ManagementMembersPage;
     case 'admin-agency-companies':

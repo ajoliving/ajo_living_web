@@ -1,0 +1,18 @@
+[Unit]
+Description=Doorbell multi-device gateway (internal)
+After=network.target
+
+[Service]
+User=admin
+WorkingDirectory=/home/admin/doorbell_test
+Environment=PYTHONPATH=/home/admin/doorbell_test/vendor:/home/admin/doorbell_test
+Environment=DOORBELL_DATA_DIR=/home/admin/doorbell_test/platform-data
+Environment=DOORBELL_HOST=127.0.0.1
+Environment=DOORBELL_PORT=20052
+EnvironmentFile=/home/admin/doorbell_test/platform.env
+ExecStart=/usr/bin/python3 -m platform_service.run
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

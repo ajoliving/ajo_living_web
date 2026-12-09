@@ -1,0 +1,17 @@
+[Unit]
+Description=Private doorbell test device
+After=network.target doorbell-platform.service
+Wants=doorbell-platform.service
+
+[Service]
+User=admin
+WorkingDirectory=/home/admin/doorbell_test
+Environment=PYTHONPATH=/home/admin/doorbell_test/vendor:/home/admin/doorbell_test
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/home/admin/doorbell_test/test-device.env
+ExecStart=/usr/bin/python3 /home/admin/doorbell_test/scripts/device_sim.py --url ws://127.0.0.1:20052/xiaozhi/v1/ --device-id simulator --client-id ajo-test-doorbell --fps 5 --trigger-every 30 --respect-wake
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

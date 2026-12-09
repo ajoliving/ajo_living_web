@@ -78,6 +78,7 @@ export const isIntegrationBusinessAuthError = (error: unknown): boolean => {
       || url.includes('/me/ismart/')
       || url === '/me/change-password'
       || url.includes('/me/security/icctv/')
+      || url.includes('/me/security/doorbell/')
     ) &&
     data?.code === 'AUTH_REQUIRED' &&
     (message === 'ismart login is required' || message === 'pos token expired')

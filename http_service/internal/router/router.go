@@ -104,6 +104,7 @@ func New(deps *Dependencies) *gin.Engine {
 	registerPublicIsmartSubaccountAuthorizationRoutes(api, ismartSubaccountAuthHandler)
 	registerBuildingAuthorizationRoutes(api, buildingAuthorizationHandler, requireAuth)
 	registerSecurityRoutes(api, securityICCTVHandler, requireActive)
+	registerDoorbellAdminRoutes(api, securityICCTVHandler, requireStaff)
 	registerWalletRoutes(api, walletHandler, requireActive)
 	registerUploadRoutes(api, uploadHandler, requireAuth)
 	registerSecondhandRoutes(api, secondhandHandler, requireActive)

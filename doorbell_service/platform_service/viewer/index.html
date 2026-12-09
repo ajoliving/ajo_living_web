@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能門鈴</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; color: #eee;
+    font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { display: flex; flex-direction: column; }
+
+  /* 顶部窄状态栏 */
+  #statusbar { display: flex; align-items: center; gap: 12px;
+    height: 36px; padding: 0 12px; background: #1a1a2e; font-size: 14px; }
+  #clock { font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    background: #555; margin-right: 4px; vertical-align: middle; }
+  .dot.ok { background: #2ecc71; }
+  .dot.bad { background: #e74c3c; }
+  #statusbar .spacer { flex: 1; }
+  #settings-btn { background: none; border: 1px solid #555; color: #eee;
+    border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+
+  /* 视频区 */
+  #video-area { position: relative; flex: 1; overflow: hidden; }
+  #video-img, #video-low, #fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #video-img, #video-low { object-fit: contain; }
+  /* 下视角画中画：默认右下角小窗（在控制按钮上方），点击可与前视互换主副画面 */
+  #video-area.low-pip #video-low,
+  #video-area.low-main #video-img {
+    inset: auto 24px 190px auto; width: 32%; max-width: 340px; height: auto;
+    border: 2px solid rgba(255,255,255,.45); border-radius: 10px;
+    background: #000; cursor: pointer; z-index: 6;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5);
+  }
+  #video-area.low-pip #video-img, #video-area.low-main #video-low { z-index: 2; }
+  #fallback img { width: 100%; height: 100%; object-fit: cover; }
+  #clock-overlay { position: absolute; left: 0; right: 0; top: 40%;
+    text-align: center; font-size: 72px; font-weight: 200;
+    color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6);
+    font-variant-numeric: tabular-nums; }
+
+  /* 底部浮动按钮 */
+  #controls { position: absolute; right: 24px; bottom: 24px;
+    display: flex; flex-direction: column; gap: 12px; z-index: 5; }
+  #controls button { width: 64px; height: 64px; border-radius: 50%; border: none;
+    font-size: 14px; color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  #answer-btn { background: #2ecc71; }
+  #answer-btn.hangup { background: #e74c3c; }
+  #mic-btn { background: #3498db; }
+  #mic-btn.active { background: #9b59b6; }
+
+  /* 设置悬浮层 */
+  #settings-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55);
+    display: flex; align-items: center; justify-content: center; z-index: 10; }
+  #settings-overlay[hidden] { display: none; }
+  .panel { background: #1a1a2e; border-radius: 12px; padding: 24px; width: 320px;
+    display: flex; flex-direction: column; gap: 14px; }
+  .panel h3 { margin: 0; }
+  .panel label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .panel input[type=file], .panel input[type=number] { padding: 6px; }
+  .panel fieldset { border: 1px solid #555; border-radius: 6px; padding: 8px 12px; }
+  .panel fieldset label { flex-direction: row; align-items: center; }
+  .panel .row { display: flex; gap: 8px; justify-content: flex-end; }
+  .panel button { padding: 8px 16px; border: none; border-radius: 6px;
+    background: #2ecc71; color: #fff; cursor: pointer; }
+  .panel button.secondary { background: #555; }
+  /* SD 已录制文件列表 */
+  .recordings-list { max-height: 150px; overflow-y: auto; background: #111;
+    border: 1px solid #444; border-radius: 6px; padding: 6px 8px;
+    font-size: 12px; line-height: 1.7; }
+  .recordings-list .rec-item { display: flex; justify-content: space-between; gap: 10px; }
+  .recordings-list .rec-size { color: #888; white-space: nowrap; }
+  .recordings-list .rec-err { color: #ff9a9a; }
+</style>
+</head>
+<body>
+  <div id="statusbar">
+    <span id="clock">--:--:--</span>
+    <span><span id="backend-dot" class="dot"></span>后端</span>
+    <span><span id="device-dot" class="dot"></span>门铃</span>
+    <span class="spacer"></span>
+    <span id="call-status" role="status"></span><button id="settings-btn" title="设置" hidden>设置</button>
+  </div>
+
+  <div id="video-area">
+    <img id="video-img" alt="" hidden>
+    <img id="video-low" alt="下视角" hidden>
+    <div id="fallback">
+      <img id="bg-img" src="../assets/bkg.png" alt="">
+      <div id="clock-overlay">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="mic-btn" title="麦克风">🎤</button>
+    <button id="answer-btn" class="answer" title="接听">接听</button>
+  </div>
+
+  <div id="settings-overlay" hidden>
+    <div class="panel">
+      <h3>设置</h3>
+      <label hidden>背景图<input type="file" id="bg-file" accept="image/*"></label>
+      <label hidden>提示音<input type="file" id="knock-file" accept="audio/*"></label>
+      <label>响铃时长（秒）<input type="number" id="ring-duration" min="5" max="120" value="30"></label>
+      <fieldset>
+        <legend>工作模式</legend>
+        <label><input type="radio" name="work-mode" value="0"> 常电模式</label>
+        <label><input type="radio" name="work-mode" value="1"> 按键触发 + 远程唤醒</label>
+      </fieldset>
+      <label>
+        <span>已录制文件（SD 卡）</span>
+        <button id="recordings-refresh" type="button" class="secondary">查询已录制文件</button>
+      </label>
+      <div id="recordings-list" class="recordings-list"></div>
+      <div class="row">
+        <button id="settings-close" class="secondary">关闭</button>
+        <button id="settings-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../libopus.js"></script>
+  <script src="../viewer-app.js"></script>
+</body>
+</html>

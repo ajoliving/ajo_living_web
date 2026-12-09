@@ -13,6 +13,7 @@ import { useRoute, useRouter } from 'vue-router';
 import QrCodeImage from '@/shared/components/base/QrCodeImage.vue';
 import AppIcon from '@/shared/components/base/AppIcon.vue';
 import CameraFrame from '@/shared/components/base/CameraFrame.vue';
+import DoorbellPanel from './widgets/DoorbellPanel.vue';
 import { useSessionStore } from '@/stores/session';
 import {
   fetchMemberICCTVPublicCameras,
@@ -85,6 +86,7 @@ type AffairsTab =
   | 'affairs-feedback'
   | 'affairs-access'
   | 'affairs-icctv'
+  | 'affairs-doorbell'
   | 'affairs-resident-authorizations';
 
 type AffairsMode = 'repair' | 'feedback';
@@ -362,6 +364,7 @@ const serviceCaseList = ref<IsmartServiceCaseListResponse | null>(null);
 const serviceCaseDetail = ref<IsmartServiceCaseDetailResponse | null>(null);
 
 // 5. 左側導航項目
+const doorbellEnabled = import.meta.env.VITE_ENABLE_DOORBELL === '1';
 const navItems = computed<NavItem[]>(() => [
   { target: 'affairs-notices', label: t('building.nav.notices'), icon: 'bell' },
   { target: 'affairs-building', label: t('building.nav.building'), icon: 'building' },
@@ -371,6 +374,7 @@ const navItems = computed<NavItem[]>(() => [
   { target: 'affairs-feedback', label: t('building.nav.feedback'), icon: 'message' },
   { target: 'affairs-access', label: t('building.nav.access'), icon: 'lock' },
   { target: 'affairs-icctv', label: t('building.nav.icctv'), icon: 'view' },
+  ...(doorbellEnabled ? [{ target: 'affairs-doorbell' as const, label: t('building.nav.doorbell'), icon: 'bell' as const }] : []),
   { target: 'affairs-resident-authorizations', label: t('building.nav.authorizations'), icon: 'shield' },
 ]);
 
@@ -385,6 +389,7 @@ const affairsTabQueryMap: Record<string, AffairsTab> = {
   feedback: 'affairs-feedback',
   access: 'affairs-access',
   icctv: 'affairs-icctv',
+  ...(doorbellEnabled ? { doorbell: 'affairs-doorbell' as const } : {}),
   authorizations: 'affairs-resident-authorizations',
 };
 
@@ -404,6 +409,7 @@ const resolveAffairsTabFromQuery = (value: unknown): AffairsTab | null => {
     'affairs-feedback',
     'affairs-access',
     'affairs-icctv',
+    ...(doorbellEnabled ? ['affairs-doorbell'] : []),
     'affairs-resident-authorizations',
   ].includes(key as AffairsTab)
     ? (key as AffairsTab)
@@ -4032,6 +4038,10 @@ onMounted(() => {
               </div>
             </div>
           </section>
+        </div>
+
+        <div v-if="hasLinkedBuilding && activeTab === 'affairs-doorbell' && doorbellEnabled" class="work-panel on" data-work-panel="affairs-doorbell">
+          <DoorbellPanel :building-i-d="selectedBuildingID" />
         </div>
 
         <!-- 視像監控 -->

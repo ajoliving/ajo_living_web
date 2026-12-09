@@ -4121,3 +4121,9 @@ curl -X DELETE "http://127.0.0.1:8080/api/v1/me/supermarket-offers/price-alerts/
 | POST | `/api/v1/shop/payments/easylink/notify` | 驗證好易聯付款通知的表單簽名及交易資料後回應 `success`。 |
 
 結帳提交 `fulfilment`。順豐送貨上門用 `delivery` 及 `address`，順豐網點用 `sf_pickup` 及 `pickup_code`，AJO 自取用 `store_pickup`。伺服器核對前端帶回的 `shipping_fee_cents`、計算訂單總額並保存來源網點的地址。AJO 自取履約狀態為 `ready_for_pickup` 與 `collected`。
+
+### 智能門鈴（測試環境）
+
+`GET /api/v1/me/security/doorbell/list?building_id=...` 在 AJO 驗證登入與大廈可見權限後，返回所選大廈的門鈴；`POST /api/v1/me/security/doorbell/ticket` 使用 `building_id` 和 `device_id`，確認設備屬於該大廈後返回短期畫面入口。設備不再綁定個人，住戶無需配對。`/api/v1/staff/doorbells` 提供 Staff 設備管理；設備改綁大廈或停用會斷開現有觀看並使舊票據失效。實時對講須完成真機驗證。
+
+設備密鑰由門鈴網關加密保存；Staff 可透過 `GET /api/v1/staff/doorbells/:deviceID/secret` 讀取，回應禁止快取；歷史僅保存雜湊而未遷移的設備返回不可讀取。
